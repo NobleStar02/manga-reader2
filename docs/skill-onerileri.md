@@ -1,7 +1,11 @@
 # Manga okuma sitesi: skill önerileri
 
 Tarih: 2026-12-08. Yıldız ve tasarruf rakamları projelerin kendi beyanıdır, bağımsız olarak doğrulanmadı.
-**Hiçbir skill henüz kurulmadı.** Kurulum için onay gerekir (CLAUDE.md kuralı).
+**Kurulum durumu (2026-12-08, kullanıcı onayladı):** 26 skill `.claude/skills/` altına kopyalandı. Plugin, hook, CLI ve proxy kurulmadı. Kaynaklar ve commit'ler `.claude/skills/SOURCES.md` dosyasında. Telemetri `.claude/settings.json` içinde `SUPERPOWERS_DISABLE_TELEMETRY=1` ile kapatıldı.
+- Superpowers'tan `diagnosing-superpowers` ve `writing-skills` alınmadı (proje için gereksiz).
+- Caveman'den yalnızca şunlar alındı: `caveman`, `caveman-commit`, `caveman-review`, `caveman-compress`, `investigate-first`, `lean-build`, `surgical-patch`, `verify-and-stop` ve `safe-refactor`. Proxy veya Cloud gerektiren skill'ler alınmadı.
+- `caveman-compress`, sıkıştırma için `claude` CLI'ını ya da `ANTHROPIC_API_KEY`'i kullanır; yani dosya içeriği modele gönderilir.
+- Okuma sırasında üçüncü taraf sunuculara ağ isteği atan bir betik bulunmadı. Superpowers'ın logo isteği yukarıdaki ayarla kapalı.
 
 ## Önerilen yığın (stack)
 - **Next.js (App Router) + Tailwind + shadcn/ui**: Okuyucu ekranı, kütüphane, arama ve okuma geçmişi gerektiren uygulama tarzı bir site.
