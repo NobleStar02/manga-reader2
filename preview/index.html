@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manga Okuyucu Önizleme</title>
+<meta name="claude:search" content="Tarayıcıda çalışan bir manga okuma sitesinin tek sayfalık önizlemesi. Seri listesinde arama ve tür filtresi var; seri sayfasından bölüm açılıyor. Okuyucu sağdan sola, soldan sağa ve dikey webtoon modlarını, klavye, dokunma ve kaydırmayla sayfa çevirmeyi destekliyor. Kütüphane okuma ilerlemesini tutuyor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE: sakin, ürün gibi; okumaya odaklı.
+   IDEA: kitapçı rafı + okuma odası; katalog aydınlık, okuyucu karanlık.
+   PICTURE: kapak ızgarası ve okuyucunun kendisi.
+   COLOUR and TYPE: nötr zemin, kehribar vurgu; Geist.
+   LAYOUT: yapışkan başlık, 1152px içerik, okuyucuda tam ekran karanlık. */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf9,#0a0a0a);--card:light-dark(#fff,#171717);--ink:light-dark(#171717,#f5f5f5);--mute:light-dark(#525252,#a3a3a3);--line:light-dark(#e5e5e5,#262626);--chip:light-dark(#f5f5f5,#262626);--acc:#f59e0b;--accInk:#1c1917}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1152px;margin:0 auto;padding:0 16px;width:100%}
+header.site{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;align-items:center;gap:8px;height:48px}
+.brand{font-weight:700;text-decoration:none;margin-right:12px;font-size:15px}
+.nav{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--mute);font-size:14px}
+.nav[aria-current=page]{background:var(--chip);color:var(--ink);font-weight:500}
+main{flex:1;padding:24px 0 40px}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:16px}
+.search{width:100%;max-width:448px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}
+.card{text-decoration:none;display:block}
+.cover{width:100%;aspect-ratio:2/3;border-radius:8px;display:block;box-shadow:0 1px 3px #0002;transition:transform .2s}
+.card:hover .cover{transform:translateY(-3px)}
+.card b{display:block;margin-top:8px}
+.meta{color:var(--mute);font-size:14px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-top:6px;background:var(--chip)}
+.badge.on{background:light-dark(#d1fae5,#064e3b);color:light-dark(#065f46,#a7f3d0)}
+.row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:28px;scroll-snap-type:x mandatory}
+.cont{flex:none;width:260px;display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;scroll-snap-align:start}
+.cont svg{width:52px;height:78px;border-radius:4px;flex:none}
+.bar{height:6px;background:var(--chip);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:500;text-decoration:none;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.acc{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.hero{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start}
+.hero .cover{max-width:220px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chs{list-style:none;padding:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.chs li+li{border-top:1px solid var(--line)}
+.chs a{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;text-decoration:none;min-height:44px}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
+.item{display:flex;gap:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.item svg{width:72px;height:108px;border-radius:4px;flex:none}
+.item .grow{flex:1}
+.ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* Okuyucu */
+body.reading header.site,body.reading footer{display:none}
+body.reading{background:#0a0a0a;color:#e5e5e5}
+body.reading main{padding:0}
+.rbar{position:sticky;top:0;z-index:20;background:#0a0a0af2;border-bottom:1px solid #262626}
+.rbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:8px;padding-bottom:8px}
+.rbar a.t{font-weight:600;text-decoration:none}
+.rbar select{background:#171717;border:1px solid #404040;border-radius:6px;padding:6px 8px;min-height:36px}
+.seg{display:inline-flex;border:1px solid #404040;border-radius:6px;overflow:hidden}
+.seg button{background:#171717;border:0;padding:6px 10px;font-size:13px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:#f5f5f5;color:#0a0a0a}
+.count{margin-left:auto;color:#a3a3a3;font-variant-numeric:tabular-nums}
+.stage{position:relative;max-width:768px;margin:16px auto;padding:0 8px;touch-action:pan-y;user-select:none}
+.stage svg.pg{width:100%;height:auto;display:block;background:#fff}
+.zone{position:absolute;top:0;bottom:0;width:33.3%;background:none;border:0;cursor:pointer}
+.zone.l{left:0}.zone.r{right:0}
+.vert{max-width:768px;margin:0 auto;padding:16px 8px}
+.vert svg.pg{width:100%;height:auto;display:block;background:#fff;margin-bottom:6px}
+.cnav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:16px 8px 40px}
+.cnav .btn{background:#171717;border-color:#404040;color:#e5e5e5}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero .cover{max-width:180px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.count{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="#home">Manga Okuyucu</a>
+  <a class="nav" id="nHome" href="#home">Seriler</a>
+  <a class="nav" id="nLib" href="#library">Kütüphanem</a>
+</div></header>
+<main id="app" aria-live="polite"></main>
+<footer>Örnek içerik telifsizdir ve yalnızca deneme amaçlıdır. Bu sayfa, manga-reader2 Next.js sitesinin tek dosyalık önizlemesidir.</footer>
+<script>
+{
+const PAGES = 8;
+const mk = (slug, titles) => titles.map((title, i) => ({ number: i + 1, title }));
+const SERIES = [
+  { slug:"yildiz-yolu", title:"Yıldız Yolu", author:"Örnek Yazar", hue:210, description:"Uzak bir gezegende kaybolan haritayı arayan iki kaşifin hikâyesi.", genres:["Macera","Bilim Kurgu"], status:"ongoing", direction:"rtl", chapters:mk("yildiz-yolu",["Kalkış","Toz Fırtınası","Eski Kule"]) },
+  { slug:"demir-bahce", title:"Demir Bahçe", author:"Örnek Yazar", hue:25, description:"Makinelerin çiçek yetiştirdiği bir şehirde küçük bir tamircinin günlüğü.", genres:["Dram","Gündelik Yaşam"], status:"completed", direction:"rtl", chapters:mk("demir-bahce",["Pas","İlk Filiz"]) },
+  { slug:"sessiz-liman", title:"Sessiz Liman", author:"Örnek Yazar", hue:150, description:"Sisli bir liman kasabasında kaybolan gemilerin sırrı. Dikey (webtoon) formatında.", genres:["Gizem"], status:"ongoing", direction:"vertical", chapters:mk("sessiz-liman",["Sis","Fener"]) },
+];
+const DIR = { rtl:"Sağdan sola", ltr:"Soldan sağa", vertical:"Dikey (webtoon)" };
+const PKEY = "manga-reader:progress", SKEY = "manga-reader:settings";
+const get = s => SERIES.find(x => x.slug === s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const cover = (s, cls) => `<svg class="${cls||"cover"}" viewBox="0 0 600 900" role="img" aria-label="${esc(s.title)} kapak görseli"><rect width="600" height="900" fill="hsl(${s.hue},40%,35%)"/><circle cx="300" cy="380" r="170" fill="hsl(${s.hue},50%,65%)"/><text x="300" y="720" font-family="Geist,sans-serif" font-size="56" font-weight="700" text-anchor="middle" fill="#fff">${esc(s.title)}</text></svg>`;
+const page = (s, c, p) => {
+  const panels = [[40,40,720,360],[40,420,340,520],[420,420,340,250],[420,690,340,250]].map(([x,y,w,h],i) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="hsl(${s.hue},30%,${88-i*6}%)" stroke="#111" stroke-width="6"/><circle cx="${x+w/2}" cy="${y+h/2}" r="${Math.min(w,h)/5}" fill="hsl(${s.hue},45%,${45+i*8}%)"/>`).join("");
+  return `<svg class="pg" id="p${p}" viewBox="0 0 800 1000" role="img" aria-label="Bölüm ${c}, sayfa ${p}"><rect width="800" height="1000" fill="#fff"/>${panels}<text x="400" y="230" font-family="Geist,sans-serif" font-size="48" text-anchor="middle" fill="#111">${esc(s.title)}</text><text x="400" y="290" font-family="Geist,sans-serif" font-size="32" text-anchor="middle" fill="#333">Bölüm ${c} · Sayfa ${p}/${PAGES}</text></svg>`;
+};
+const progressList = () => Object.values(load(PKEY)).filter(p => get(p.slug)).sort((a,b) => b.updatedAt - a.updatedAt);
+const rel = t => { const m = Math.round((t - Date.now())/60000), f = new Intl.RelativeTimeFormat("tr",{numeric:"auto"});
+  return Math.abs(m) < 1 ? "az önce" : Math.abs(m) < 60 ? f.format(m,"minute") : Math.abs(m) < 1440 ? f.format(Math.round(m/60),"hour") : f.format(Math.round(m/1440),"day"); };
+const app = document.getElementById("app");
+let state = { q:"", genre:"" }, cleanup = null, askClear = false;
+
+function home() {
+  const genres = [...new Set(SERIES.flatMap(s => s.genres))].sort((a,b) => a.localeCompare(b,"tr"));
+  const prog = progressList();
+  app.innerHTML = `<div class="wrap">
+    ${prog.length ? `<h2>Okumaya devam et</h2><div class="row">${prog.map(p => { const s = get(p.slug);
+      return `<a class="cont" href="#read-${s.slug}-${p.chapter}-${p.page}">${cover(s,"")}<div><b>${esc(s.title)}</b><div class="meta">Bölüm ${p.chapter} · Sayfa ${p.page}/${PAGES}</div><div class="bar"><i style="width:${p.page/PAGES*100}%"></i></div></div></a>`; }).join("")}</div>` : ""}
+    <h1>Seriler</h1>
+    <input class="search" id="q" type="search" placeholder="Başlık veya açıklamada ara…" aria-label="Seri ara" value="${esc(state.q)}">
+    <div class="chips" role="group" aria-label="Tür filtresi">${["", ...genres].map(g => `<button class="chip" data-g="${esc(g)}" aria-pressed="${state.genre===g}">${g ? esc(g) : "Tümü"}</button>`).join("")}</div>
+    <div id="res"></div></div>`;
+  const draw = () => {
+    const q = state.q.trim().toLocaleLowerCase("tr");
+    const list = SERIES.filter(s => (!q || s.title.toLocaleLowerCase("tr").includes(q) || s.description.toLocaleLowerCase("tr").includes(q)) && (!state.genre || s.genres.includes(state.genre)));
+    document.getElementById("res").innerHTML = list.length ? `<div class="grid">${list.map(s => `<a class="card" href="#series-${s.slug}">${cover(s)}<b>${esc(s.title)}</b><span class="meta">${esc(s.genres.join(", "))}</span><br><span class="badge ${s.status==="ongoing"?"on":""}">${s.status==="ongoing"?"Devam ediyor":"Tamamlandı"}</span></a>`).join("")}</div>` : `<div class="empty">Sonuç bulunamadı</div>`;
+  };
+  document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; draw(); });
+  app.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { state.genre = b.dataset.g; app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }));
+  draw();
+}
+
+function series(s) {
+  const p = load(PKEY)[s.slug];
+  app.innerHTML = `<div class="wrap"><p><a href="#home" class="meta">← Seriler</a></p><div class="hero">${cover(s)}<div>
+    <h1>${esc(s.title)}</h1><div class="meta">${esc(s.author)} · ${DIR[s.direction]}</div>
+    <span class="badge ${s.status==="ongoing"?"on":""}">${s.status==="ongoing"?"Devam ediyor":"Tamamlandı"}</span> <span class="meta">${esc(s.genres.join(", "))}</span>
+    <p>${esc(s.description)}</p>
+    <div class="acts"><a class="btn pri" href="#read-${s.slug}-1-1">İlk bölümü oku</a>${p ? `<a class="btn acc" href="#read-${s.slug}-${p.chapter}-${p.page}">Devam et: Bölüm ${p.chapter}, sayfa ${p.page}</a>` : ""}</div>
+    <h2>Bölümler</h2><ul class="chs">${s.chapters.map(c => `<li><a href="#read-${s.slug}-${c.number}-1"><span>Bölüm ${c.number}: ${esc(c.title)}</span><span class="meta">${PAGES} sayfa</span></a></li>`).join("")}</ul>
+  </div></div></div>`;
+}
+
+function library() {
+  const list = progressList();
+  app.innerHTML = `<div class="wrap"><div class="ask" style="justify-content:space-between"><h1>Kütüphanem</h1>${list.length ? (askClear
+      ? `<span class="ask"><span>Hepsi silinsin mi?</span><button class="btn" id="yes">Evet, temizle</button><button class="btn" id="no">Vazgeç</button></span>`
+      : `<button class="btn" id="clr">Tümünü temizle</button>`) : ""}</div>
+    ${list.length ? `<div class="lib">${list.map(p => { const s = get(p.slug), c = s.chapters.find(x => x.number === p.chapter);
+      return `<div class="item">${cover(s,"")}<div class="grow"><b>${esc(s.title)}</b><div class="meta">Bölüm ${p.chapter}${c?": "+esc(c.title):""} · Sayfa ${p.page} / ${PAGES}</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${PAGES}" aria-valuenow="${p.page}"><i style="width:${p.page/PAGES*100}%"></i></div><div class="note">Son okuma: ${rel(p.updatedAt)}</div><div class="acts" style="margin:10px 0 0"><a class="btn acc" href="#read-${s.slug}-${p.chapter}-${p.page}">Devam et</a><button class="btn" data-rm="${s.slug}">Kaldır</button></div></div></div>`; }).join("")}</div>`
+      : `<div class="empty">Henüz bir şey okumadınız.<br><br><a class="btn pri" href="#home">Serilere göz at</a></div>`}</div>`;
+  const re = () => library();
+  app.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { const all = load(PKEY); delete all[b.dataset.rm]; save(PKEY, all); re(); }));
+  const on = (id, f) => { const el = document.getElementById(id); if (el) el.addEventListener("click", f); };
+  on("clr", () => { askClear = true; re(); });
+  on("no", () => { askClear = false; re(); });
+  on("yes", () => { save(PKEY, {}); askClear = false; re(); });
+}
+
+function reader(s, chNum, startPage) {
+  document.body.classList.add("reading");
+  const ch = s.chapters.find(c => c.number === chNum);
+  if (!ch) return notFound();
+  const st = load(SKEY);
+  let mode = (st.dirs && st.dirs[s.slug]) || s.direction;
+  let io = null;
+  let cur = Math.min(Math.max(startPage || 1, 1), PAGES);
+  const prev = s.chapters.find(c => c.number === chNum - 1), next = s.chapters.find(c => c.number === chNum + 1);
+  const record = () => { const all = load(PKEY); all[s.slug] = { slug:s.slug, chapter:chNum, page:cur, updatedAt:Date.now() }; save(PKEY, all);
+    const h = `#read-${s.slug}-${chNum}-${cur}`; if (location.hash !== h) history.replaceState(null, "", h); };
+  const cnav = () => `<nav class="cnav" aria-label="Bölüm gezinmesi">${prev ? `<a class="btn" href="#read-${s.slug}-${prev.number}-1">← Önceki bölüm</a>` : ""}${next ? `<a class="btn" href="#read-${s.slug}-${next.number}-1">Sonraki bölüm: ${esc(next.title)} →</a>` : `<a class="btn" href="#series-${s.slug}">Seri sayfasına dön</a>`}</nav>`;
+  const render = () => {
+    app.innerHTML = `<div class="rbar"><div class="wrap">
+      <a class="t" href="#series-${s.slug}">${esc(s.title)}</a>
+      <select id="chs" aria-label="Bölüm seç">${s.chapters.map(c => `<option value="${c.number}" ${c.number===chNum?"selected":""}>Bölüm ${c.number}: ${esc(c.title)}</option>`).join("")}</select>
+      <div class="seg" role="group" aria-label="Okuma modu">${Object.keys(DIR).map(d => `<button data-m="${d}" aria-pressed="${mode===d}">${d==="vertical"?"Dikey":DIR[d]}</button>`).join("")}</div>
+      <span class="count" id="cnt">${cur} / ${PAGES}</span></div></div>
+      ${mode === "vertical" ? `<div class="vert">${Array.from({length:PAGES},(_,i) => page(s,chNum,i+1)).join("")}</div>${cnav()}`
+        : `<div class="stage" id="stage">${page(s,chNum,cur)}<button class="zone l" aria-label="${mode==="rtl"?"Sonraki sayfa":"Önceki sayfa"}"></button><button class="zone r" aria-label="${mode==="rtl"?"Önceki sayfa":"Sonraki sayfa"}"></button></div>${cnav()}`}`;
+    document.getElementById("chs").addEventListener("change", e => { location.hash = `#read-${s.slug}-${e.target.value}-1`; });
+    app.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
+      mode = b.dataset.m; const cfg = load(SKEY); cfg.dirs = cfg.dirs || {}; cfg.dirs[s.slug] = mode; save(SKEY, cfg); render(); }));
+    if (mode === "vertical") {
+      if (io) io.disconnect();
+      io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { cur = Number(e.target.id.slice(1)); document.getElementById("cnt").textContent = `${cur} / ${PAGES}`; record(); } }); }, { rootMargin:"-50% 0px -50% 0px" });
+      app.querySelectorAll(".vert svg").forEach(el => io.observe(el));
+      const target = document.getElementById("p" + cur); if (target && cur > 1) target.scrollIntoView({ block:"start" });
+    } else {
+      if (io) { io.disconnect(); io = null; }
+      app.querySelector(".zone.l").addEventListener("click", () => go(mode === "rtl" ? 1 : -1));
+      app.querySelector(".zone.r").addEventListener("click", () => go(mode === "rtl" ? -1 : 1));
+      const stage = document.getElementById("stage"); let x0 = null;
+      stage.addEventListener("pointerdown", e => { x0 = e.clientX; });
+      stage.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) go((dx > 0) === (mode === "rtl") ? 1 : -1); });
+    }
+    record();
+  };
+  const go = d => {
+    const n = cur + d;
+    if (n > PAGES) { if (next) location.hash = `#read-${s.slug}-${next.number}-1`; return; }
+    if (n < 1) return;
+    cur = n; render(); window.scrollTo({ top:0 });
+  };
+  const key = e => {
+    if (mode === "vertical" || e.target.closest("select,input")) return;
+    if (e.key === "ArrowLeft") go(mode === "rtl" ? 1 : -1);
+    else if (e.key === "ArrowRight") go(mode === "rtl" ? -1 : 1);
+    else if (e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); }
+    else if (e.key === "PageUp") go(-1);
+  };
+  document.addEventListener("keydown", key);
+  cleanup = () => { document.removeEventListener("keydown", key); if (io) io.disconnect(); };
+  render();
+}
+
+function notFound() {
+  app.innerHTML = `<div class="wrap"><h1>Sayfa bulunamadı</h1><p class="meta">Aradığınız sayfa mevcut değil ya da taşınmış olabilir.</p><a class="btn pri" href="#home">Ana sayfaya dön</a></div>`;
+}
+
+function route() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  document.body.classList.remove("reading");
+  const h = location.hash.slice(1) || "home";
+  document.getElementById("nHome").toggleAttribute("aria-current", h === "home" || h.startsWith("series-"));
+  document.getElementById("nLib").toggleAttribute("aria-current", h === "library");
+  document.querySelectorAll(".nav[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+  let m;
+  if (h === "home") home();
+  else if (h === "library") { askClear = false; library(); }
+  else if ((m = h.match(/^series-([a-z-]+)$/)) && get(m[1])) series(get(m[1]));
+  else if ((m = h.match(/^read-([a-z-]+?)-(\d+)-(\d+)$/)) && get(m[1])) reader(get(m[1]), Number(m[2]), Number(m[3]));
+  else notFound();
+  if (!document.body.classList.contains("reading")) window.scrollTo({ top:0 });
+}
+window.addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
