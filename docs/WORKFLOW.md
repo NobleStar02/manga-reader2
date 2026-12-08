@@ -35,6 +35,16 @@ Superpowers disiplini (plan, test, doğrulama) ile Caveman tasarrufunun (kısa �
 - Commit mesajı `caveman-commit` ile yazılır (Conventional Commits).
 - Sonraki adıma birleştirme, PR veya bekletme seçeneklerinden biriyle karar verilir. PR yalnızca istenirse açılır.
 
+## Paralel alt ajan modu (hızlı yol)
+İş birbirinden bağımsız ekranlara bölünebiliyorsa:
+1. **Sözleşme önce gelir (ana oturum yazar):** Ortak tipler, veri fonksiyonları ve yollar tek bir dosyada toplanır (`src/lib/catalog.ts`). Ajanlar bu dosyayı değiştirmez.
+2. **Dosya sahipliği:** Her ajanın yalnızca kendi dosya ve klasörleri vardır. Aynı dosyaya iki ajan dokunmaz.
+3. **Paralel başlatma:** Ajanlar aynı anda, arka planda başlatılır. Her ajanın prompt'u kendi başına yetecek kadar açık olmalı: hangi dosyalar, hangi özellikler, kabul koşulu.
+4. **Ajanların kontrolü:** Yalnızca `tsc --noEmit` ve kendi dosyaları için `eslint` çalıştırırlar. `next build` ve `next dev` ortak `.next` klasörünü kullandığı için çakışır, bu yüzden yasaktır. Ajanlar commit atmaz.
+5. **Birleştirme (ana oturum):** Build, Playwright duman testi (`webapp-testing`), `web-design-guidelines` denetimi ve `caveman-review` yapılır; ardından tek bir commit atılır.
+
+Ne zaman kullanılmaz: Küçük düzeltmelerde ve dosyaların iç içe geçtiği işlerde. Her ajan bağlamı sıfırdan kurar ve ek token harcar.
+
 ## Token kuralları
 - Gerekli dosya parçası okunur, tamamı okunmaz. Arama önce Grep ile yapılır.
 - Uzun komut çıktıları süzülür (`| tail`, `--reporter=dot`).
