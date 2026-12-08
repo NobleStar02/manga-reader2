@@ -2,21 +2,28 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { routes, type Progress, type Series } from "@/lib/catalog";
+import { formatChapterNumber, routes, type Progress } from "@/lib/catalog";
 import { formatRelative } from "./relative-time";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500";
 
+export interface LibrarySeries {
+  slug: string;
+  title: string;
+  cover: string;
+  chapters: { number: number; pageCount: number }[];
+}
+
 interface Props {
-  series: Series;
+  series: LibrarySeries;
   progress: Progress;
   onRemove: (slug: string) => void;
 }
 
 export default function LibraryItem({ series, progress, onRemove }: Props) {
   const chapter = series.chapters.find((c) => c.number === progress.chapter) ?? series.chapters[0];
-  const total = chapter?.pages.length ?? 0;
+  const total = chapter?.pageCount ?? 0;
   const page = Math.min(Math.max(progress.page, 1), Math.max(total, 1));
   const percent = total ? Math.round((page / total) * 100) : 0;
   const date = new Date(progress.updatedAt);
@@ -44,7 +51,7 @@ export default function LibraryItem({ series, progress, onRemove }: Props) {
           </Link>
         </h2>
         <p className="text-sm text-stone-600 dark:text-stone-400">
-          Bölüm {chapter?.number ?? progress.chapter} · Sayfa {page} / {total}
+          Bölüm {formatChapterNumber(chapter?.number ?? progress.chapter)} · Sayfa {page} / {total}
         </p>
         <div
           role="progressbar"

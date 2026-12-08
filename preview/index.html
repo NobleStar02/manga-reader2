@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manga Okuyucu Önizleme</title>
-<meta name="claude:search" content="Tarayıcıda çalışan bir manga okuma sitesinin tek sayfalık önizlemesi. Seri listesinde arama ve tür filtresi var; seri sayfasından bölüm açılıyor. Okuyucu sağdan sola, soldan sağa ve dikey webtoon modlarını, klavye, dokunma ve kaydırmayla sayfa çevirmeyi destekliyor. Kütüphane okuma ilerlemesini tutuyor.">
+<meta name="claude:search" content="Tarayıcıda çalışan bir manga okuma sitesinin tek sayfalık önizlemesi ve tıklanabilir demosu. Seri listesi, seri sayfası, sağdan sola, soldan sağa ve dikey okuyucu, kütüphane; demo giriş ve kayıt, rol seçici (misafir, kullanıcı, moderatör, admin), kullanıcı paneli (favoriler, geçmiş, bildirimler, yorumlar, profil, ayarlar, güvenlik), yorumlar ve puanlar, admin paneli (seriler, bölümler, türler, moderasyon, kullanıcılar, denetim kaydı, site ayarları). Veriler yalnızca tarayıcıda saklanır.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
 <style>
@@ -12,25 +12,45 @@
    IDEA: kitapçı rafı + okuma odası; katalog aydınlık, okuyucu karanlık.
    PICTURE: kapak ızgarası ve okuyucunun kendisi.
    COLOUR and TYPE: nötr zemin, kehribar vurgu; Geist.
-   LAYOUT: yapışkan başlık, 1152px içerik, okuyucuda tam ekran karanlık. */
-:root{color-scheme:light dark;--bg:light-dark(#fafaf9,#0a0a0a);--card:light-dark(#fff,#171717);--ink:light-dark(#171717,#f5f5f5);--mute:light-dark(#525252,#a3a3a3);--line:light-dark(#e5e5e5,#262626);--chip:light-dark(#f5f5f5,#262626);--acc:#f59e0b;--accInk:#1c1917}
+   LAYOUT: yapışkan başlık, 1152px içerik, okuyucuda tam ekran karanlık; paneller yan menülü. */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf9,#0a0a0a);--card:light-dark(#fff,#171717);--ink:light-dark(#171717,#f5f5f5);--mute:light-dark(#525252,#a3a3a3);--line:light-dark(#e5e5e5,#262626);--chip:light-dark(#f5f5f5,#262626);--acc:#f59e0b;--accInk:#1c1917;--red:light-dark(#b91c1c,#fca5a5);--ok:light-dark(#047857,#6ee7b7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit}
-button,select,input{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{max-width:1152px;margin:0 auto;padding:0 16px;width:100%}
+.demo{background:var(--acc);color:var(--accInk);font-size:13px}
+.demo .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-top:4px;padding-bottom:4px}
+.demo select,.demo .dbtn{background:#ffffff80;border:1px solid #0003;border-radius:6px;padding:0 8px;min-height:44px;color:var(--accInk);cursor:pointer}
+.demo .ask .btn{min-height:44px;font-size:13px}
+.ann{background:light-dark(#fef3c7,#422006);color:light-dark(#78350f,#fde68a);font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
 header.site{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header.site .wrap{display:flex;align-items:center;gap:8px;height:48px}
-.brand{font-weight:700;text-decoration:none;margin-right:12px;font-size:15px}
-.nav{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--mute);font-size:14px}
+header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:52px}
+.brand{font-weight:700;text-decoration:none;margin-right:8px;font-size:15px}
+.nav{padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--mute);font-size:14px;min-height:44px;display:inline-flex;align-items:center}
 .nav[aria-current=page]{background:var(--chip);color:var(--ink);font-weight:500}
+.spacer{flex:1}
+.bell{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:8px;color:var(--mute)}
+.bell:hover{background:var(--chip)}
+.bell .n{position:absolute;top:4px;right:2px;background:var(--acc);color:var(--accInk);font-size:11px;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.um{position:relative}
+.um summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.um summary::-webkit-details-marker{display:none}
+.um summary:hover{background:var(--chip)}
+.menu{position:absolute;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;min-width:190px;padding:6px;display:grid;z-index:30}
+.menu a,.menu button{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;text-decoration:none;background:none;border:0;text-align:left;cursor:pointer;font-size:14px}
+.menu a:hover,.menu button:hover{background:var(--chip)}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none}
+.av.lg{width:64px;height:64px;font-size:26px}
 main{flex:1;padding:24px 0 40px}
 h1{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
 h2{font-size:20px;margin:0 0 12px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:16px}
-.search{width:100%;max-width:448px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.search,.in{width:100%;max-width:448px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;min-height:44px}
+.in{width:auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -40,30 +60,93 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
 .card:hover .cover{transform:translateY(-3px)}
 .card b{display:block;margin-top:8px}
 .meta{color:var(--mute);font-size:14px}
-.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-top:6px;background:var(--chip)}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-top:6px;background:var(--chip);vertical-align:middle}
 .badge.on{background:light-dark(#d1fae5,#064e3b);color:light-dark(#065f46,#a7f3d0)}
+.badge.warn{background:light-dark(#fef3c7,#422006);color:light-dark(#92400e,#fde68a)}
+.badge.red{background:light-dark(#fee2e2,#450a0a);color:var(--red)}
 .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:28px;scroll-snap-type:x mandatory}
 .cont{flex:none;width:260px;display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;scroll-snap-align:start}
 .cont svg{width:52px;height:78px;border-radius:4px;flex:none}
 .bar{height:6px;background:var(--chip);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:500;text-decoration:none;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:500;text-decoration:none;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.sm{padding:0 12px;font-size:14px}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.acc{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.btn.danger{color:var(--red)}
+.btn[aria-pressed=true]{border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
 .hero{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start}
 .hero .cover{max-width:220px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .chs{list-style:none;padding:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .chs li+li{border-top:1px solid var(--line)}
 .chs a{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;text-decoration:none;min-height:44px}
+.hrow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:6px 6px 6px 16px}
+.hrow>a{flex:1;padding:8px 0;min-height:0}
+.hrow.unread{background:light-dark(#fffbeb,#1c1405)}
+.hrow.unread>a::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px}
 .empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
 .item{display:flex;gap:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .item svg{width:72px;height:108px;border-radius:4px;flex:none}
 .item .grow{flex:1}
 .ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stars{display:flex}
+.stars button{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--line);min-width:40px;min-height:44px;padding:0}
+.stars button.on{color:var(--acc)}
+.cbox{margin-top:40px;max-width:768px}
+.cms{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px}
+.cm{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+.cm .cms{margin-top:8px;padding-left:14px;border-left:2px solid var(--line);gap:4px}
+.cm .cm{border:0;padding:6px 0;background:none}
+.cm .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.cm .hd a{text-decoration:none;font-weight:600}
+.cm .txt{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm .blur{filter:blur(6px);user-select:none}
+.cm.hid{opacity:.7;border-style:dashed}
+.lnk{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.cform{display:grid;gap:8px;margin:8px 0}
+textarea,.fld input:not([type=checkbox]):not([type=radio]):not([type=color]),.fld select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px;font-weight:400;font-size:16px;resize:vertical}
+.form{display:grid;gap:14px;max-width:600px}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:500;border:0;padding:0;margin:0}
+.fld legend{padding:0;margin-bottom:4px}
+.fld input[type=color]{width:88px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:2px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;font-weight:400;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.gchk{display:flex;flex-wrap:wrap;gap:0 16px}
+.msg{font-size:14px;margin:0}.msg:empty{display:none}.msg.err{color:var(--red)}.msg.ok{color:var(--ok)}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:16px;margin-bottom:16px}
+.panel h2{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:14px;text-decoration:none;display:block}
+.stat b{font-size:28px;display:block;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.ph{display:flex;gap:16px;align-items:center;margin-bottom:20px;flex-wrap:wrap}.ph h1{margin:0}
+.side{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start}
+.side>nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:72px}
+.side>nav a{padding:0 12px;border-radius:8px;text-decoration:none;color:var(--mute);min-height:44px;display:flex;align-items:center;font-size:15px}
+.side>nav a[aria-current]{background:var(--chip);color:var(--ink);font-weight:500}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:500;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw label{position:relative;cursor:pointer}
+.sw input{position:absolute;opacity:0}.sw i{display:block;width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--card)}
+.sw input:checked+i{border-color:var(--ink)}.sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.cprev svg{width:120px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:12px 0}
+.thumbs figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}
+.thumbs svg{width:100%;height:auto;display:block}
+.thumbs figcaption{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:13px;align-items:center}
+.thumbs figcaption .btn{min-width:44px;padding:0 6px}
+.auth{max-width:440px;margin:0 auto}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:50;max-width:calc(100% - 32px);font-size:14px;box-shadow:0 8px 24px #0004}
 /* Okuyucu */
-body.reading header.site,body.reading footer{display:none}
-body.reading{background:#0a0a0a;color:#e5e5e5}
+body.reading .demo,body.reading .ann,body.reading header.site,body.reading footer{display:none}
+body.reading{background:#0a0a0a;color:#e5e5e5;--bg:#0a0a0a;--card:#171717;--ink:#e5e5e5;--mute:#a3a3a3;--line:#333;--chip:#262626;--red:#fca5a5;--ok:#6ee7b7;color-scheme:dark}
 body.reading main{padding:0}
 .rbar{position:sticky;top:0;z-index:20;background:#0a0a0af2;border-bottom:1px solid #262626}
 .rbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:8px;padding-bottom:8px}
@@ -79,173 +162,710 @@ body.reading main{padding:0}
 .zone.l{left:0}.zone.r{right:0}
 .vert{max-width:768px;margin:0 auto;padding:16px 8px}
 .vert svg.pg{width:100%;height:auto;display:block;background:#fff;margin-bottom:6px}
-.cnav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:16px 8px 40px}
+.cnav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:16px 8px 8px}
 .cnav .btn{background:#171717;border-color:#404040;color:#e5e5e5}
+body.reading .cbox{margin:24px auto 48px}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
-@media(max-width:600px){.hero{grid-template-columns:1fr}.hero .cover{max-width:180px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.count{margin-left:0}}
+@media(max-width:760px){.side{grid-template-columns:1fr;gap:16px}.side>nav{flex-direction:row;overflow-x:auto;position:static;border-bottom:1px solid var(--line);padding-bottom:6px}.side>nav a{white-space:nowrap;flex:none}}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero .cover{max-width:180px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.count{margin-left:0}.hide-sm{display:none}
+ .tw{overflow:visible;border:0;background:none}table.st thead{display:none}table.st tr{display:block;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:10px;padding:6px 0}table.st td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 12px;text-align:right;overflow-wrap:anywhere}table.st td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}
+ .brand{margin-right:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <a class="brand" href="#home">Manga Okuyucu</a>
-  <a class="nav" id="nHome" href="#home">Seriler</a>
-  <a class="nav" id="nLib" href="#library">Kütüphanem</a>
-</div></header>
+<div class="demo" id="demo"></div>
+<div class="ann" id="ann" hidden></div>
+<header class="site"><div class="wrap" id="hdr"></div></header>
 <main id="app" aria-live="polite"></main>
-<footer>Örnek içerik telifsizdir ve yalnızca deneme amaçlıdır. Bu sayfa, manga-reader2 Next.js sitesinin tek dosyalık önizlemesidir.</footer>
+<footer>Örnek içerik telifsizdir ve yalnızca deneme amaçlıdır. Bu sayfa, manga-reader2 Next.js sitesinin tek dosyalık önizlemesidir; giriş, paneller ve tüm veriler sahtedir.</footer>
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 {
-const PAGES = 8;
-const mk = (slug, titles) => titles.map((title, i) => ({ number: i + 1, title }));
-const SERIES = [
-  { slug:"yildiz-yolu", title:"Yıldız Yolu", author:"Örnek Yazar", hue:210, description:"Uzak bir gezegende kaybolan haritayı arayan iki kaşifin hikâyesi.", genres:["Macera","Bilim Kurgu"], status:"ongoing", direction:"rtl", chapters:mk("yildiz-yolu",["Kalkış","Toz Fırtınası","Eski Kule"]) },
-  { slug:"demir-bahce", title:"Demir Bahçe", author:"Örnek Yazar", hue:25, description:"Makinelerin çiçek yetiştirdiği bir şehirde küçük bir tamircinin günlüğü.", genres:["Dram","Gündelik Yaşam"], status:"completed", direction:"rtl", chapters:mk("demir-bahce",["Pas","İlk Filiz"]) },
-  { slug:"sessiz-liman", title:"Sessiz Liman", author:"Örnek Yazar", hue:150, description:"Sisli bir liman kasabasında kaybolan gemilerin sırrı. Dikey (webtoon) formatında.", genres:["Gizem"], status:"ongoing", direction:"vertical", chapters:mk("sessiz-liman",["Sis","Fener"]) },
-];
+const DKEY = "manga-reader:demo", PKEY = "manga-reader:progress", SKEY = "manga-reader:settings";
+const DAY = 864e5, now = () => Date.now(), range = n => Array.from({length:n}, (_, i) => i + 1);
 const DIR = { rtl:"Sağdan sola", ltr:"Soldan sağa", vertical:"Dikey (webtoon)" };
-const PKEY = "manga-reader:progress", SKEY = "manga-reader:settings";
-const get = s => SERIES.find(x => x.slug === s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATUS = { ongoing:"Devam ediyor", completed:"Tamamlandı", hiatus:"Ara verildi" };
+const ROLE = { guest:"Misafir", user:"Kullanıcı", moderator:"Moderatör", admin:"Admin" };
+const RUSER = { user:"u2", moderator:"u3", admin:"u1" };
+const REASONS = ["Spam / reklam","Hakaret veya taciz","İşaretsiz spoiler","Konu dışı","Diğer"];
+const COLORS = ["#2563eb","#7c3aed","#db2777","#dc2626","#b45309","#059669","#0891b2","#525252"];
+const TYPES = ["Seri","Bölüm","Tür","Yorum","Kullanıcı","Ayar"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const uid = p => p + Math.random().toString(36).slice(2, 9);
+const fmt = t => new Date(t).toLocaleString("tr-TR", { dateStyle:"medium", timeStyle:"short" });
+const fmtD = t => new Date(t).toLocaleDateString("tr-TR", { dateStyle:"medium" });
+const rel = t => { const m = Math.round((t - now())/60000), f = new Intl.RelativeTimeFormat("tr",{numeric:"auto"});
+  return Math.abs(m) < 1 ? "az önce" : Math.abs(m) < 60 ? f.format(m,"minute") : Math.abs(m) < 1440 ? f.format(Math.round(m/60),"hour") : f.format(Math.round(m/1440),"day"); };
+const trl = s => String(s).toLocaleLowerCase("tr");
+const slugify = t => trl(t).replace(/[çğıöşüâîû]/g, c => ({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i",û:"u"}[c])).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"") || "seri";
+const hexHue = hex => { const [r,g,b] = [1,3,5].map(i => parseInt(String(hex).slice(i,i+2),16)/255 || 0), mx = Math.max(r,g,b), d = mx - Math.min(r,g,b);
+  if (!d) return 0; const h = mx === r ? ((g-b)/d) % 6 : mx === g ? (b-r)/d + 2 : (r-g)/d + 4; return Math.round((h*60 + 360) % 360); };
+const hueHex = h => { const f = n => { const k = (n + h/30) % 12; return Math.round(255*(.35 - .14*Math.max(-1, Math.min(k-3, 9-k, 1)))).toString(16).padStart(2,"0"); }; return "#" + f(0) + f(8) + f(4); };
+
+function seed() {
+  const t = now();
+  const chap = titles => titles.map((title, i) => ({ number:i+1, title, order:range(8), publishAt:t-(titles.length-i)*7*DAY, views:140-i*35, notified:true }));
+  const series = [
+    { slug:"yildiz-yolu", title:"Yıldız Yolu", alt:"Star Road", author:"Örnek Yazar", artist:"Örnek Çizer", hue:210, description:"Uzak bir gezegende kaybolan haritayı arayan iki kaşifin hikâyesi.", genres:["Macera","Bilim Kurgu"], status:"ongoing", direction:"rtl", published:true, views:1840, created:t-60*DAY, chapters:chap(["Kalkış","Toz Fırtınası","Eski Kule"]) },
+    { slug:"demir-bahce", title:"Demir Bahçe", alt:"", author:"Örnek Yazar", artist:"", hue:25, description:"Makinelerin çiçek yetiştirdiği bir şehirde küçük bir tamircinin günlüğü.", genres:["Dram","Gündelik Yaşam"], status:"completed", direction:"rtl", published:true, views:960, created:t-90*DAY, chapters:chap(["Pas","İlk Filiz"]) },
+    { slug:"sessiz-liman", title:"Sessiz Liman", alt:"", author:"Örnek Yazar", artist:"", hue:150, description:"Sisli bir liman kasabasında kaybolan gemilerin sırrı. Dikey (webtoon) formatında.", genres:["Gizem"], status:"ongoing", direction:"vertical", published:true, views:1210, created:t-45*DAY, chapters:chap(["Sis","Fener"]) },
+    { slug:"kayip-sehir", title:"Kayıp Şehir", alt:"", author:"Örnek Yazar", artist:"", hue:280, description:"Kumların altından çıkan bir şehrin kapıları yeniden açılıyor. (Taslak seri)", genres:["Fantastik","Macera"], status:"ongoing", direction:"ltr", published:false, views:0, created:t-2*DAY, chapters:chap(["Kapı"]) },
+  ];
+  series[0].chapters.push({ number:4, title:"Yeni Ufuk", order:range(8), publishAt:t+3*DAY, views:0, notified:false });
+  const U = (id, name, email, role, color, days, extra) => ({ id, name, email, role, color, bio:"", public:true, pw:"demo1234", created:t-days*DAY, ban:null, prefs:{ dir:"", theme:"system", nNew:true, nReply:true, nMod:true }, ...extra });
+  return { v:1, me:null, sid:null, series,
+    users:[ U("u1","Yönetici","yonetici@ornek.test","admin","#b45309",120), U("u2","okur42","okur42@ornek.test","user","#2563eb",3,{bio:"Bilim kurgu ve gizem okurum."}),
+      U("u3","moderatör_1","moderator@ornek.test","moderator","#7c3aed",40), U("u4","mangasever","mangasever@ornek.test","user","#059669",5),
+      U("u5","spamci99","spamci99@ornek.test","user","#525252",2,{ban:{reason:"Reklam paylaşımı",until:null,at:t-DAY}}) ],
+    comments:[
+      { id:"c1", slug:"yildiz-yolu", ch:0, uid:"u2", text:"Haritanın ikinci yarısı nerede acaba? Çok merak ediyorum.", spoiler:false, parent:null, at:t-2*DAY, hidden:false },
+      { id:"c2", slug:"yildiz-yolu", ch:0, uid:"u4", text:"Bence eski kulede saklı!", spoiler:false, parent:"c1", at:t-DAY, hidden:false },
+      { id:"c3", slug:"yildiz-yolu", ch:3, uid:"u4", text:"Kulenin tepesindeki kişi aslında rehberin kardeşi çıktı!", spoiler:true, parent:null, at:t-20*36e5, hidden:false },
+      { id:"c4", slug:"yildiz-yolu", ch:0, uid:"u5", text:"Ucuz takipçi için profilime bakın!!!", spoiler:false, parent:null, at:t-10*36e5, hidden:false },
+      { id:"c5", slug:"demir-bahce", ch:0, uid:"u2", text:"Çok sakin ve güzel bir hikâye.", spoiler:false, parent:null, at:t-4*DAY, hidden:false },
+      { id:"c6", slug:"sessiz-liman", ch:1, uid:"u4", text:"Berbat bir bölüm, bunu okuyan da kafasız.", spoiler:false, parent:null, at:t-6*36e5, hidden:false } ],
+    reports:[ { id:"r1", cid:"c4", uid:"u2", reason:"Spam / reklam", status:"open", at:t-9*36e5 }, { id:"r2", cid:"c6", uid:"u2", reason:"Hakaret veya taciz", status:"open", at:t-5*36e5 },
+      { id:"r3", cid:"c3", uid:"u3", reason:"İşaretsiz spoiler", status:"rejected", at:t-18*36e5 } ],
+    notifs:[ { id:"n1", uid:"u2", text:"mangasever yorumunuza yanıt verdi", href:"#series-yildiz-yolu", read:false, at:t-DAY },
+      { id:"n2", uid:"u2", text:"Yıldız Yolu: Bölüm 3 yayımlandı", href:"#read-yildiz-yolu-3-1", read:false, at:t-7*DAY },
+      { id:"n3", uid:"u2", text:"Hoş geldiniz! Profilinizi tamamlayın.", href:"#account-profile", read:true, at:t-3*DAY } ],
+    favs:[ { uid:"u2", slug:"yildiz-yolu", notify:true, at:t-3*DAY }, { uid:"u2", slug:"sessiz-liman", notify:false, at:t-2*DAY }, { uid:"u4", slug:"yildiz-yolu", notify:true, at:t-4*DAY } ],
+    ratings:{ "yildiz-yolu":{u2:5,u4:4,u3:4}, "demir-bahce":{u4:5}, "sessiz-liman":{u2:3,u4:4} },
+    history:[ { id:"h1", uid:"u2", slug:"yildiz-yolu", ch:1, at:t-3*DAY }, { id:"h2", uid:"u2", slug:"yildiz-yolu", ch:2, at:t-2*DAY }, { id:"h3", uid:"u2", slug:"sessiz-liman", ch:1, at:t-DAY } ],
+    sessions:[ { id:"s1", uid:"u2", device:"Firefox · Linux", at:t-2*DAY }, { id:"s2", uid:"u2", device:"Safari · iPhone", at:t-5*36e5 }, { id:"s3", uid:"u1", device:"Chrome · Windows", at:t-DAY }, { id:"s4", uid:"u5", device:"Chrome · Android", at:t-DAY } ],
+    audit:[ { id:"a3", at:t-18*36e5, uid:"u3", type:"Yorum", text:"Şikâyet reddedildi (İşaretsiz spoiler)" },
+      { id:"a2", at:t-DAY, uid:"u1", type:"Kullanıcı", text:"spamci99 yasaklandı: Reklam paylaşımı (süresiz)" },
+      { id:"a1", at:t-2*DAY, uid:"u1", type:"Seri", text:"“Kayıp Şehir” oluşturuldu (taslak)" } ],
+    genres:["Bilim Kurgu","Dram","Fantastik","Gizem","Gündelik Yaşam","Komedi","Macera"],
+    settings:{ name:"Manga Okuyucu", announcement:"", registration:true, comments:true, maintenance:false, maxUpload:20 } };
+}
+
+let db = (() => { try { const d = JSON.parse(localStorage.getItem(DKEY)); if (d && d.v === 1 && Array.isArray(d.series)) return d; } catch {} return seed(); })();
+const commit = () => save(DKEY, db);
+const banned = u => !!(u.ban && (!u.ban.until || u.ban.until > now()));
+const me = () => { const u = db.users.find(x => x.id === db.me); return u && !banned(u) ? u : null; };
+const role = () => (me() || { role:"guest" }).role;
+const staff = () => ["moderator","admin"].includes(role());
+const admin = () => role() === "admin";
+const user = id => db.users.find(u => u.id === id) || { id:"", name:"Silinmiş kullanıcı", color:"#737373", role:"user" };
+const sget = slug => db.series.find(s => s.slug === slug);
+const get = slug => { const s = sget(slug); return s && (s.published || staff()) ? s : null; };
+const live = c => c.publishAt <= now();
+const chs = s => s.chapters.filter(c => live(c) || staff()).sort((a,b) => a.number - b.number);
+const pkey = () => PKEY + (me() ? ":" + me().id : "");
+const adminCount = () => db.users.filter(u => u.role === "admin" && !banned(u)).length;
 
 const cover = (s, cls) => `<svg class="${cls||"cover"}" viewBox="0 0 600 900" role="img" aria-label="${esc(s.title)} kapak görseli"><rect width="600" height="900" fill="hsl(${s.hue},40%,35%)"/><circle cx="300" cy="380" r="170" fill="hsl(${s.hue},50%,65%)"/><text x="300" y="720" font-family="Geist,sans-serif" font-size="56" font-weight="700" text-anchor="middle" fill="#fff">${esc(s.title)}</text></svg>`;
-const page = (s, c, p) => {
+const page = (s, c, img, pos, total, id = true) => {
   const panels = [[40,40,720,360],[40,420,340,520],[420,420,340,250],[420,690,340,250]].map(([x,y,w,h],i) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="hsl(${s.hue},30%,${88-i*6}%)" stroke="#111" stroke-width="6"/><circle cx="${x+w/2}" cy="${y+h/2}" r="${Math.min(w,h)/5}" fill="hsl(${s.hue},45%,${45+i*8}%)"/>`).join("");
-  return `<svg class="pg" id="p${p}" viewBox="0 0 800 1000" role="img" aria-label="Bölüm ${c}, sayfa ${p}"><rect width="800" height="1000" fill="#fff"/>${panels}<text x="400" y="230" font-family="Geist,sans-serif" font-size="48" text-anchor="middle" fill="#111">${esc(s.title)}</text><text x="400" y="290" font-family="Geist,sans-serif" font-size="32" text-anchor="middle" fill="#333">Bölüm ${c} · Sayfa ${p}/${PAGES}</text></svg>`;
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="hsl(${(s.hue + img*23) % 360},30%,${88-i*6}%)" stroke="#111" stroke-width="6"/><circle cx="${x+w/2}" cy="${y+h/2}" r="${Math.min(w,h)/5}" fill="hsl(${s.hue},45%,${45+i*8}%)"/>`).join("");
+  return `<svg class="pg" ${id ? `id="p${pos}"` : ""} viewBox="0 0 800 1000" role="img" aria-label="Bölüm ${c}, sayfa ${pos}"><rect width="800" height="1000" fill="#fff"/>${panels}<text x="400" y="200" font-family="Geist,sans-serif" font-size="48" text-anchor="middle" fill="#111">${esc(s.title)}</text><text x="400" y="260" font-family="Geist,sans-serif" font-size="32" text-anchor="middle" fill="#333">Bölüm ${c} · Sayfa ${pos}/${total}</text><text x="400" y="330" font-family="Geist,sans-serif" font-size="44" font-weight="700" text-anchor="middle" fill="#111">Görsel #${img}</text></svg>`;
 };
-const progressList = () => Object.values(load(PKEY)).filter(p => get(p.slug)).sort((a,b) => b.updatedAt - a.updatedAt);
-const rel = t => { const m = Math.round((t - Date.now())/60000), f = new Intl.RelativeTimeFormat("tr",{numeric:"auto"});
-  return Math.abs(m) < 1 ? "az önce" : Math.abs(m) < 60 ? f.format(m,"minute") : Math.abs(m) < 1440 ? f.format(Math.round(m/60),"hour") : f.format(Math.round(m/1440),"day"); };
-const app = document.getElementById("app");
-let state = { q:"", genre:"" }, cleanup = null, askClear = false;
+const av = (u, cls = "") => `<span class="av ${cls}" style="background:${esc(u.color)}" aria-hidden="true">${esc((u.name || "?")[0].toLocaleUpperCase("tr"))}</span>`;
+const stat = (l, n, href) => href ? `<a class="stat" href="${href}"><b>${n}</b><span>${l}</span></a>` : `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+const tbl = (heads, rows, empty = "Kayıt yok.") => rows.length ? `<div class="tw"><table class="st"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c,i) => `<td data-l="${esc(heads[i])}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
+const progressList = () => Object.values(load(pkey())).filter(p => p && get(p.slug)).sort((a,b) => b.updatedAt - a.updatedAt);
+const app = document.getElementById("app"), hdr = document.getElementById("hdr"), demoEl = document.getElementById("demo"), annEl = document.getElementById("ann"), toastEl = document.getElementById("toast");
+let state = { q:"", genre:"" }, cleanup = null, confirmKey = null, ui = { rev:{} }, rf = null, drawList = null, post = null, tt = 0;
+
+const toast = m => { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => { toastEl.hidden = true; }, 2800); };
+const err = (f, m) => { const e = f.querySelector(".msg"); if (e) { e.className = "msg err"; e.textContent = m; } return false; };
+const ok = (f, m) => { const e = f.querySelector(".msg"); if (e) { e.className = "msg ok"; e.textContent = m; } };
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+const refresh = () => { if (rf) { rf(); commit(); } else route(true); };
+const ask = (key, label, yes, cls = "btn sm") => { const i = key.indexOf(":"); return confirmKey === key
+  ? `<span class="ask" role="group" aria-label="Onay"><span>Emin misiniz?</span><button class="btn sm danger" data-act="${key.slice(0,i)}" data-id="${esc(key.slice(i+1))}">${yes}</button><button class="btn sm" data-act="cancel">Vazgeç</button></span>`
+  : `<button class="${cls}" data-act="ask" data-id="${esc(key)}">${label}</button>`; };
+const log = (type, text) => { const u = me(); db.audit.unshift({ id:uid("a"), at:now(), uid:u ? u.id : "", type, text }); };
+const notify = (to, text, href, kind) => { const u = db.users.find(x => x.id === to); if (!u || (kind && u.prefs[kind] === false)) return; db.notifs.unshift({ id:uid("n"), uid:to, text, href, read:false, at:now() }); };
+function publishDue() {
+  db.series.forEach(s => s.chapters.forEach(c => { if (!c.notified && live(c)) { c.notified = true;
+    if (s.published) db.favs.filter(f => f.slug === s.slug && f.notify).forEach(f => notify(f.uid, `${s.title}: Bölüm ${c.number} yayımlandı`, `#read-${s.slug}-${c.number}-1`, "nNew")); } }));
+}
+const applyTheme = () => { const t = me() ? me().prefs.theme : "system"; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+function addHist(u, slug, ch) { const h = db.history.find(x => x.uid === u && x.slug === slug && x.ch === ch);
+  if (h) h.at = now(); else db.history.push({ id:uid("h"), uid:u, slug, ch, at:now() }); commit(); }
+function logout() { db.sessions = db.sessions.filter(s => s.id !== db.sid); db.me = null; db.sid = null; }
+function doLogin(id) {
+  logout();
+  const g = load(PKEY), k = PKEY + ":" + id;
+  if (Object.keys(g).length) { const m = load(k); for (const [s,p] of Object.entries(g)) if (!m[s] || m[s].updatedAt < p.updatedAt) m[s] = p; save(k, m); save(PKEY, {}); }
+  db.me = id; db.sid = uid("s"); db.sessions.push({ id:db.sid, uid:id, device:"Bu tarayıcı (demo)", at:now(), current:true });
+}
+
+const BELL = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
+function header(h) {
+  const u = me(), r = role(), cur = b => b ? 'aria-current="page"' : "";
+  demoEl.innerHTML = `<div class="wrap"><span><b>Demo:</b> veriler yalnızca bu tarayıcıda saklanır</span><span class="spacer"></span>
+    <label class="ask">Rol <select id="roleSel">${Object.keys(ROLE).map(k => `<option value="${k}" ${k===r?"selected":""}>${ROLE[k]}</option>`).join("")}</select></label>${ask("reset:x","Demoyu sıfırla","Evet, sıfırla","dbtn")}</div>`;
+  const unread = u ? db.notifs.filter(n => n.uid === u.id && !n.read).length : 0;
+  hdr.innerHTML = `<a class="brand" href="#home">${esc(db.settings.name)}</a><a class="nav" href="#home" ${cur(h==="home"||h.startsWith("series-"))}>Seriler</a><a class="nav" href="#library" ${cur(h==="library")}>Okuma listem</a><span class="spacer"></span>
+    ${u ? `<a class="bell" href="#account-notifications" aria-label="Bildirimler: ${unread} okunmamış">${BELL}${unread ? `<span class="n" aria-hidden="true">${unread > 99 ? "99+" : unread}</span>` : ""}</a>
+    <details class="um"><summary aria-label="Kullanıcı menüsü: ${esc(u.name)}">${av(u)}<span class="hide-sm">${esc(u.name)}</span></summary><div class="menu">
+      <a href="#account">Hesabım</a><a href="#account-library">Kütüphanem</a>${staff() ? `<a href="#admin">Admin paneli</a>` : ""}<button data-act="logout">Çıkış</button></div></details>`
+    : `<a class="nav" href="#login" ${cur(h==="login")}>Giriş</a><a class="btn sm pri" href="#register">Kayıt ol</a>`}`;
+  const a = db.settings.announcement, m = db.settings.maintenance && staff();
+  annEl.hidden = !a && !m;
+  annEl.innerHTML = `<div class="wrap">${m ? `<b>Bakım modu açık:</b> ziyaretçiler bakım sayfasını görüyor. ` : ""}${esc(a)}</div>`;
+}
 
 function home() {
-  const genres = [...new Set(SERIES.flatMap(s => s.genres))].sort((a,b) => a.localeCompare(b,"tr"));
+  const vis = db.series.filter(s => s.published || staff());
+  const genres = [...new Set(vis.flatMap(s => s.genres))].sort((a,b) => a.localeCompare(b,"tr"));
+  if (state.genre && !genres.includes(state.genre)) state.genre = "";
   const prog = progressList();
   app.innerHTML = `<div class="wrap">
-    ${prog.length ? `<h2>Okumaya devam et</h2><div class="row">${prog.map(p => { const s = get(p.slug);
-      return `<a class="cont" href="#read-${s.slug}-${p.chapter}-${p.page}">${cover(s,"")}<div><b>${esc(s.title)}</b><div class="meta">Bölüm ${p.chapter} · Sayfa ${p.page}/${PAGES}</div><div class="bar"><i style="width:${p.page/PAGES*100}%"></i></div></div></a>`; }).join("")}</div>` : ""}
+    ${prog.length ? `<h2>Okumaya devam et</h2><div class="row">${prog.map(p => { const s = get(p.slug), t = p.total || 8;
+      return `<a class="cont" href="#read-${s.slug}-${p.chapter}-${p.page}">${cover(s,"")}<div><b>${esc(s.title)}</b><div class="meta">Bölüm ${p.chapter} · Sayfa ${p.page}/${t}</div><div class="bar"><i style="width:${p.page/t*100}%"></i></div></div></a>`; }).join("")}</div>` : ""}
     <h1>Seriler</h1>
     <input class="search" id="q" type="search" placeholder="Başlık veya açıklamada ara…" aria-label="Seri ara" value="${esc(state.q)}">
     <div class="chips" role="group" aria-label="Tür filtresi">${["", ...genres].map(g => `<button class="chip" data-g="${esc(g)}" aria-pressed="${state.genre===g}">${g ? esc(g) : "Tümü"}</button>`).join("")}</div>
     <div id="res"></div></div>`;
   const draw = () => {
-    const q = state.q.trim().toLocaleLowerCase("tr");
-    const list = SERIES.filter(s => (!q || s.title.toLocaleLowerCase("tr").includes(q) || s.description.toLocaleLowerCase("tr").includes(q)) && (!state.genre || s.genres.includes(state.genre)));
-    document.getElementById("res").innerHTML = list.length ? `<div class="grid">${list.map(s => `<a class="card" href="#series-${s.slug}">${cover(s)}<b>${esc(s.title)}</b><span class="meta">${esc(s.genres.join(", "))}</span><br><span class="badge ${s.status==="ongoing"?"on":""}">${s.status==="ongoing"?"Devam ediyor":"Tamamlandı"}</span></a>`).join("")}</div>` : `<div class="empty">Sonuç bulunamadı</div>`;
+    const q = trl(state.q.trim());
+    const list = vis.filter(s => (!q || trl(s.title).includes(q) || trl(s.description).includes(q)) && (!state.genre || s.genres.includes(state.genre)));
+    document.getElementById("res").innerHTML = list.length ? `<div class="grid">${list.map(s => `<a class="card" href="#series-${s.slug}">${cover(s)}<b>${esc(s.title)}</b><span class="meta">${esc(s.genres.join(", "))}</span><br><span class="badge ${s.status==="ongoing"?"on":""}">${STATUS[s.status]}</span>${s.published ? "" : ` <span class="badge warn">Taslak</span>`}</a>`).join("")}</div>` : `<div class="empty">Sonuç bulunamadı</div>`;
   };
   document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; draw(); });
   app.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { state.genre = b.dataset.g; app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }));
   draw();
 }
 
-function series(s) {
-  const p = load(PKEY)[s.slug];
+function comments(slug, ch) {
+  const u = me(), on = db.settings.comments;
+  const all = db.comments.filter(c => c.slug === slug && c.ch === ch && (!c.hidden || staff() || (u && c.uid === u.id)));
+  const roots = all.filter(c => !c.parent).sort((a,b) => b.at - a.at), kids = id => all.filter(c => c.parent === id).sort((a,b) => a.at - b.at);
+  const form = parent => `<form class="cform" data-form="comment" data-slug="${slug}" data-ch="${ch}" data-parent="${parent || ""}"><label class="sr" for="ct-${parent || "root"}">${parent ? "Yanıtınız" : "Yorumunuz"}</label><textarea id="ct-${parent || "root"}" name="text" rows="3" maxlength="2000" placeholder="${parent ? "Yanıtınızı yazın…" : "Düşüncelerinizi yazın…"}"></textarea>
+    <div class="ask"><label class="chk"><input type="checkbox" name="spoiler"> Spoiler içeriyor</label><span class="spacer"></span>${parent ? `<button type="button" class="btn sm" data-act="uiCancel">Vazgeç</button>` : ""}<button class="btn sm pri">${parent ? "Yanıtla" : "Gönder"}</button></div><p class="msg" aria-live="polite"></p></form>`;
+  const one = c => { const a = user(c.uid), own = u && u.id === c.uid, acts = [];
+    let body = c.spoiler && !ui.rev[c.id] && !own ? `<p class="txt blur" aria-hidden="true">${esc(c.text)}</p><button class="lnk" data-act="reveal" data-id="${c.id}">Spoiler içeriyor, göster</button>` : `<p class="txt">${esc(c.text)}</p>`;
+    if (ui.edit === c.id) body = `<form class="cform" data-form="cedit" data-id="${c.id}"><label class="sr" for="ce-${c.id}">Yorumu düzenle</label><textarea id="ce-${c.id}" name="text" rows="3" maxlength="2000">${esc(c.text)}</textarea><div class="ask"><label class="chk"><input type="checkbox" name="spoiler" ${c.spoiler ? "checked" : ""}> Spoiler</label><span class="spacer"></span><button type="button" class="btn sm" data-act="uiCancel">Vazgeç</button><button class="btn sm pri">Kaydet</button></div><p class="msg"></p></form>`;
+    if (u && on && !c.parent) acts.push(`<button class="lnk" data-act="reply" data-id="${c.id}">Yanıtla</button>`);
+    if (own) acts.push(`<button class="lnk" data-act="edit" data-id="${c.id}">Düzenle</button>`, ask("cDel:" + c.id, "Sil", "Evet, sil", "lnk"));
+    if (u && !own) acts.push(`<button class="lnk" data-act="report" data-id="${c.id}">Şikâyet et</button>`);
+    if (staff()) acts.push(`<button class="lnk" data-act="cmHide" data-id="${c.id}">${c.hidden ? "Göster" : "Gizle"}</button>`);
+    const rep = ui.report === c.id ? `<form class="ask" data-form="report" data-id="${c.id}"><label class="sr" for="rr-${c.id}">Şikâyet nedeni</label><select class="in" id="rr-${c.id}" name="reason">${REASONS.map(r => `<option>${r}</option>`).join("")}</select><button class="btn sm pri">Gönder</button><button type="button" class="btn sm" data-act="uiCancel">Vazgeç</button><p class="msg"></p></form>` : "";
+    const ks = c.parent ? [] : kids(c.id);
+    return `<li class="cm ${c.hidden ? "hid" : ""}"><div class="hd">${av(a)}<a href="#u-${esc(a.id)}">${esc(a.name)}</a>${a.role !== "user" ? `<span class="badge">${ROLE[a.role]}</span>` : ""}<span class="meta">${rel(c.at)}${c.edited ? " · düzenlendi" : ""}</span>${c.spoiler ? `<span class="badge warn">Spoiler</span>` : ""}${c.hidden ? `<span class="badge red">Gizlendi</span>` : ""}</div>
+      ${body}${ui.edit === c.id ? "" : `<div class="ask">${acts.join("")}</div>`}${rep}${ui.reply === c.id ? form(c.id) : ""}${ks.length ? `<ul class="cms">${ks.map(one).join("")}</ul>` : ""}</li>`; };
+  return `<h2>Yorumlar (${all.length})</h2>${!on ? `<p class="empty">Yorumlar şu an kapalı.</p>` : u ? form(null) : `<p class="meta">Yorum yazmak için <a href="#login">giriş yapın</a> ya da <a href="#register">kayıt olun</a>.</p>`}
+    ${roots.length ? `<ul class="cms">${roots.map(one).join("")}</ul>` : `<p class="meta">Henüz yorum yok.</p>`}`;
+}
+
+function series(s, keep) {
+  if (!keep) s.views = (s.views || 0) + 1;
+  const u = me(), p = load(pkey())[s.slug], list = chs(s);
+  const rs = db.ratings[s.slug] || {}, vals = Object.values(rs), avg = vals.length ? vals.reduce((a,b) => a + b, 0) / vals.length : 0, mine = u ? rs[u.id] || 0 : 0;
+  const fav = u && db.favs.find(f => f.uid === u.id && f.slug === s.slug);
   app.innerHTML = `<div class="wrap"><p><a href="#home" class="meta">← Seriler</a></p><div class="hero">${cover(s)}<div>
-    <h1>${esc(s.title)}</h1><div class="meta">${esc(s.author)} · ${DIR[s.direction]}</div>
-    <span class="badge ${s.status==="ongoing"?"on":""}">${s.status==="ongoing"?"Devam ediyor":"Tamamlandı"}</span> <span class="meta">${esc(s.genres.join(", "))}</span>
+    <h1>${esc(s.title)}</h1>${s.published ? "" : `<p><span class="badge warn">Taslak: yalnızca yetkililer görüyor</span></p>`}
+    <div class="meta">${esc(s.author)}${s.artist ? " · Çizer: " + esc(s.artist) : ""} · ${DIR[s.direction]} · ${s.views} görüntülenme${s.alt ? " · Diğer adı: " + esc(s.alt) : ""}</div>
+    <span class="badge ${s.status==="ongoing"?"on":""}">${STATUS[s.status]}</span> <span class="meta">${esc(s.genres.join(", "))}</span>
     <p>${esc(s.description)}</p>
-    <div class="acts"><a class="btn pri" href="#read-${s.slug}-1-1">İlk bölümü oku</a>${p ? `<a class="btn acc" href="#read-${s.slug}-${p.chapter}-${p.page}">Devam et: Bölüm ${p.chapter}, sayfa ${p.page}</a>` : ""}</div>
-    <h2>Bölümler</h2><ul class="chs">${s.chapters.map(c => `<li><a href="#read-${s.slug}-${c.number}-1"><span>Bölüm ${c.number}: ${esc(c.title)}</span><span class="meta">${PAGES} sayfa</span></a></li>`).join("")}</ul>
-  </div></div></div>`;
+    <div class="rate"><div class="stars" role="group" aria-label="Puanınız">${[1,2,3,4,5].map(i => `<button data-act="rate" data-id="${s.slug}|${i}" class="${i <= mine ? "on" : ""}" aria-label="${i} yıldız" aria-pressed="${mine === i}">★</button>`).join("")}</div>
+      <span class="meta">${vals.length ? `Ortalama ${avg.toFixed(1).replace(".",",")} / 5 (${vals.length} oy)` : "Henüz puan yok"}${mine ? ` · Sizin puanınız: ${mine}` : u ? "" : " · Puan vermek için giriş yapın"}</span></div>
+    <div class="acts">${list.length ? `<a class="btn pri" href="#read-${s.slug}-${list[0].number}-1">İlk bölümü oku</a>` : ""}${p ? `<a class="btn acc" href="#read-${s.slug}-${p.chapter}-${p.page}">Devam et: Bölüm ${p.chapter}, sayfa ${p.page}</a>` : ""}
+      <button class="btn" data-act="fav" data-id="${s.slug}" aria-pressed="${!!fav}">${fav ? "Takipte ✓" : "Takip et"}</button>${staff() ? `<a class="btn" href="#admin-series-edit-${s.slug}">Düzenle</a>` : ""}</div>
+    <h2>Bölümler</h2>${list.length ? `<ul class="chs">${list.map(c => `<li><a href="#read-${s.slug}-${c.number}-1"><span>Bölüm ${c.number}: ${esc(c.title)}${live(c) ? "" : ` <span class="badge warn">Zamanlanmış · ${fmt(c.publishAt)}</span>`}</span><span class="meta">${c.order.length} sayfa</span></a></li>`).join("")}</ul>` : `<div class="empty">Henüz bölüm yok.</div>`}
+  </div></div><section class="cbox" id="cbox">${comments(s.slug, 0)}</section></div>`;
 }
 
 function library() {
   const list = progressList();
-  app.innerHTML = `<div class="wrap"><div class="ask" style="justify-content:space-between"><h1>Kütüphanem</h1>${list.length ? (askClear
-      ? `<span class="ask"><span>Hepsi silinsin mi?</span><button class="btn" id="yes">Evet, temizle</button><button class="btn" id="no">Vazgeç</button></span>`
-      : `<button class="btn" id="clr">Tümünü temizle</button>`) : ""}</div>
-    ${list.length ? `<div class="lib">${list.map(p => { const s = get(p.slug), c = s.chapters.find(x => x.number === p.chapter);
-      return `<div class="item">${cover(s,"")}<div class="grow"><b>${esc(s.title)}</b><div class="meta">Bölüm ${p.chapter}${c?": "+esc(c.title):""} · Sayfa ${p.page} / ${PAGES}</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${PAGES}" aria-valuenow="${p.page}"><i style="width:${p.page/PAGES*100}%"></i></div><div class="note">Son okuma: ${rel(p.updatedAt)}</div><div class="acts" style="margin:10px 0 0"><a class="btn acc" href="#read-${s.slug}-${p.chapter}-${p.page}">Devam et</a><button class="btn" data-rm="${s.slug}">Kaldır</button></div></div></div>`; }).join("")}</div>`
+  app.innerHTML = `<div class="wrap"><div class="ask" style="justify-content:space-between"><h1>Okuma listem</h1>${list.length ? ask("progClear:x","Tümünü temizle","Evet, temizle") : ""}</div>
+    <p class="meta">${me() ? "Okuma ilerlemeniz bu demo hesabına kaydedilir." : "Misafir ilerlemesi bu tarayıcıda tutulur; giriş yaptığınızda hesabınıza aktarılır."}</p>
+    ${list.length ? `<div class="lib">${list.map(p => { const s = get(p.slug), c = s.chapters.find(x => x.number === p.chapter), t = p.total || 8;
+      return `<div class="item">${cover(s,"")}<div class="grow"><b>${esc(s.title)}</b><div class="meta">Bölüm ${p.chapter}${c ? ": " + esc(c.title) : ""} · Sayfa ${p.page} / ${t}</div><div class="bar" role="progressbar" aria-label="İlerleme" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${p.page}"><i style="width:${p.page/t*100}%"></i></div><div class="note">Son okuma: ${rel(p.updatedAt)}</div><div class="acts" style="margin:10px 0 0"><a class="btn acc" href="#read-${s.slug}-${p.chapter}-${p.page}">Devam et</a><button class="btn" data-act="progRm" data-id="${s.slug}">Kaldır</button></div></div></div>`; }).join("")}</div>`
       : `<div class="empty">Henüz bir şey okumadınız.<br><br><a class="btn pri" href="#home">Serilere göz at</a></div>`}</div>`;
-  const re = () => library();
-  app.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { const all = load(PKEY); delete all[b.dataset.rm]; save(PKEY, all); re(); }));
-  const on = (id, f) => { const el = document.getElementById(id); if (el) el.addEventListener("click", f); };
-  on("clr", () => { askClear = true; re(); });
-  on("no", () => { askClear = false; re(); });
-  on("yes", () => { save(PKEY, {}); askClear = false; re(); });
 }
 
-function reader(s, chNum, startPage) {
-  document.body.classList.add("reading");
-  const ch = s.chapters.find(c => c.number === chNum);
+function reader(s, chNum, startPage, keep) {
+  const list = chs(s), ch = list.find(c => c.number === chNum);
   if (!ch) return notFound();
-  const st = load(SKEY);
-  let mode = (st.dirs && st.dirs[s.slug]) || s.direction;
-  let io = null;
-  let cur = Math.min(Math.max(startPage || 1, 1), PAGES);
-  const prev = s.chapters.find(c => c.number === chNum - 1), next = s.chapters.find(c => c.number === chNum + 1);
-  const record = () => { const all = load(PKEY); all[s.slug] = { slug:s.slug, chapter:chNum, page:cur, updatedAt:Date.now() }; save(PKEY, all);
+  document.body.classList.add("reading");
+  if (!keep) ch.views = (ch.views || 0) + 1;
+  const total = ch.order.length, u = me(), st = load(SKEY);
+  let mode = (st.dirs && st.dirs[s.slug]) || (u && u.prefs.dir) || s.direction, io = null;
+  let cur = Math.min(Math.max(startPage || 1, 1), total);
+  const i = list.indexOf(ch), prev = list[i-1], next = list[i+1];
+  const record = () => { const k = pkey(), all = load(k); all[s.slug] = { slug:s.slug, chapter:chNum, page:cur, total, updatedAt:now() }; save(k, all);
+    if (cur === total && u) addHist(u.id, s.slug, chNum);
     const h = `#read-${s.slug}-${chNum}-${cur}`; if (location.hash !== h) history.replaceState(null, "", h); };
   const cnav = () => `<nav class="cnav" aria-label="Bölüm gezinmesi">${prev ? `<a class="btn" href="#read-${s.slug}-${prev.number}-1">← Önceki bölüm</a>` : ""}${next ? `<a class="btn" href="#read-${s.slug}-${next.number}-1">Sonraki bölüm: ${esc(next.title)} →</a>` : `<a class="btn" href="#series-${s.slug}">Seri sayfasına dön</a>`}</nav>`;
+  const pg = n => page(s, chNum, ch.order[n-1], n, total);
+  rf = () => { const b = document.getElementById("cbox"); if (b) b.innerHTML = comments(s.slug, chNum); };
   const render = () => {
     app.innerHTML = `<div class="rbar"><div class="wrap">
       <a class="t" href="#series-${s.slug}">${esc(s.title)}</a>
-      <select id="chs" aria-label="Bölüm seç">${s.chapters.map(c => `<option value="${c.number}" ${c.number===chNum?"selected":""}>Bölüm ${c.number}: ${esc(c.title)}</option>`).join("")}</select>
+      <select id="chs" aria-label="Bölüm seç">${list.map(c => `<option value="${c.number}" ${c.number===chNum?"selected":""}>Bölüm ${c.number}: ${esc(c.title)}</option>`).join("")}</select>
+      ${live(ch) ? "" : `<span class="badge warn">Zamanlanmış önizleme</span>`}
       <div class="seg" role="group" aria-label="Okuma modu">${Object.keys(DIR).map(d => `<button data-m="${d}" aria-pressed="${mode===d}">${d==="vertical"?"Dikey":DIR[d]}</button>`).join("")}</div>
-      <span class="count" id="cnt">${cur} / ${PAGES}</span></div></div>
-      ${mode === "vertical" ? `<div class="vert">${Array.from({length:PAGES},(_,i) => page(s,chNum,i+1)).join("")}</div>${cnav()}`
-        : `<div class="stage" id="stage">${page(s,chNum,cur)}<button class="zone l" aria-label="${mode==="rtl"?"Sonraki sayfa":"Önceki sayfa"}"></button><button class="zone r" aria-label="${mode==="rtl"?"Önceki sayfa":"Sonraki sayfa"}"></button></div>${cnav()}`}`;
+      <span class="count" id="cnt">${cur} / ${total}</span></div></div>
+      ${mode === "vertical" ? `<div class="vert">${range(total).map(pg).join("")}</div>${cnav()}`
+        : `<div class="stage" id="stage">${pg(cur)}<button class="zone l" aria-label="${mode==="rtl"?"Sonraki sayfa":"Önceki sayfa"}"></button><button class="zone r" aria-label="${mode==="rtl"?"Önceki sayfa":"Sonraki sayfa"}"></button></div>${cnav()}`}
+      <section class="wrap cbox" id="cbox" aria-label="Bölüm yorumları">${comments(s.slug, chNum)}</section>`;
     document.getElementById("chs").addEventListener("change", e => { location.hash = `#read-${s.slug}-${e.target.value}-1`; });
     app.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
       mode = b.dataset.m; const cfg = load(SKEY); cfg.dirs = cfg.dirs || {}; cfg.dirs[s.slug] = mode; save(SKEY, cfg); render(); }));
     if (mode === "vertical") {
       if (io) io.disconnect();
-      io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { cur = Number(e.target.id.slice(1)); document.getElementById("cnt").textContent = `${cur} / ${PAGES}`; record(); } }); }, { rootMargin:"-50% 0px -50% 0px" });
+      io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { cur = Number(e.target.id.slice(1)); document.getElementById("cnt").textContent = `${cur} / ${total}`; record(); } }); }, { rootMargin:"-50% 0px -50% 0px" });
       app.querySelectorAll(".vert svg").forEach(el => io.observe(el));
       const target = document.getElementById("p" + cur); if (target && cur > 1) target.scrollIntoView({ block:"start" });
     } else {
       if (io) { io.disconnect(); io = null; }
-      app.querySelector(".zone.l").addEventListener("click", () => go(mode === "rtl" ? 1 : -1));
-      app.querySelector(".zone.r").addEventListener("click", () => go(mode === "rtl" ? -1 : 1));
+      app.querySelector(".zone.l").addEventListener("click", () => go2(mode === "rtl" ? 1 : -1));
+      app.querySelector(".zone.r").addEventListener("click", () => go2(mode === "rtl" ? -1 : 1));
       const stage = document.getElementById("stage"); let x0 = null;
       stage.addEventListener("pointerdown", e => { x0 = e.clientX; });
       stage.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
-        if (Math.abs(dx) > 50) go((dx > 0) === (mode === "rtl") ? 1 : -1); });
+        if (Math.abs(dx) > 50) go2((dx > 0) === (mode === "rtl") ? 1 : -1); });
     }
     record();
   };
-  const go = d => {
+  const go2 = d => {
     const n = cur + d;
-    if (n > PAGES) { if (next) location.hash = `#read-${s.slug}-${next.number}-1`; return; }
+    if (n > total) { if (next) location.hash = `#read-${s.slug}-${next.number}-1`; return; }
     if (n < 1) return;
     cur = n; render(); window.scrollTo({ top:0 });
   };
   const key = e => {
-    if (mode === "vertical" || e.target.closest("select,input")) return;
-    if (e.key === "ArrowLeft") go(mode === "rtl" ? 1 : -1);
-    else if (e.key === "ArrowRight") go(mode === "rtl" ? -1 : 1);
-    else if (e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); }
-    else if (e.key === "PageUp") go(-1);
+    if (mode === "vertical" || e.target.closest("select,input,textarea,button")) return;
+    if (e.key === "ArrowLeft") go2(mode === "rtl" ? 1 : -1);
+    else if (e.key === "ArrowRight") go2(mode === "rtl" ? -1 : 1);
+    else if (e.key === " " || e.key === "PageDown") { e.preventDefault(); go2(1); }
+    else if (e.key === "PageUp") go2(-1);
   };
   document.addEventListener("keydown", key);
   cleanup = () => { document.removeEventListener("keydown", key); if (io) io.disconnect(); };
   render();
 }
 
-function notFound() {
-  app.innerHTML = `<div class="wrap"><h1>Sayfa bulunamadı</h1><p class="meta">Aradığınız sayfa mevcut değil ya da taşınmış olabilir.</p><a class="btn pri" href="#home">Ana sayfaya dön</a></div>`;
+function notFound() { app.innerHTML = `<div class="wrap"><h1>Sayfa bulunamadı</h1><p class="meta">Aradığınız sayfa mevcut değil ya da taşınmış olabilir.</p><a class="btn pri" href="#home">Ana sayfaya dön</a></div>`; }
+function forbidden() { app.innerHTML = `<div class="wrap"><h1>Yetkiniz yok</h1><p class="meta">Bu sayfayı görmek için ${me() ? "daha yüksek bir rol gerekiyor" : "giriş yapmanız gerekiyor"}. Üstteki demo rol seçicisinden rol değiştirebilirsiniz.</p>${me() ? `<a class="btn pri" href="#home">Ana sayfaya dön</a>` : `<a class="btn pri" href="#login">Giriş yap</a>`}</div>`; }
+function maintenance() { app.innerHTML = `<div class="wrap"><div class="empty"><h1>Bakımdayız</h1><p>Site kısa bir bakım çalışması nedeniyle geçici olarak kapalı. Lütfen daha sonra tekrar deneyin.</p><p class="note">Yönetici misiniz? <a href="#login">Giriş yapın</a> ya da üstteki demo rol seçicisinden Moderatör veya Admin seçin.</p></div></div>`; }
+
+function authPage(h) {
+  const u = me(), s = db.settings;
+  let body;
+  if (u && h !== "forgot") body = `<h1>Zaten giriş yaptınız</h1><p class="meta">${esc(u.name)} olarak oturum açık.</p><div class="acts"><a class="btn pri" href="#account">Hesabım</a><button class="btn" data-act="logout">Çıkış</button></div>`;
+  else if (h === "login") body = `<h1>Giriş yap</h1><form class="form panel" data-form="login" novalidate>
+      <label class="fld">E-posta<input type="email" name="email" autocomplete="email"></label>
+      <label class="fld">Şifre<input type="password" name="pw" autocomplete="current-password"></label>
+      <button class="btn pri">Giriş yap</button><p class="msg" aria-live="polite"></p>
+      <p class="meta" style="margin:0"><a href="#forgot">Şifremi unuttum</a> · Hesabınız yok mu? <a href="#register">Kayıt olun</a></p></form>
+      <p class="note">Demo hesapları: yonetici@ornek.test, moderator@ornek.test, okur42@ornek.test, mangasever@ornek.test (yasaklı: spamci99@ornek.test). Hepsinin şifresi: demo1234</p>`;
+  else if (h === "register") body = `<h1>Kayıt ol</h1>${!s.registration ? `<div class="empty">Kayıtlar şu an kapalı. Daha sonra tekrar deneyin.</div>` : `<form class="form panel" data-form="register" novalidate>
+      <label class="fld">Kullanıcı adı<input name="name" maxlength="32" autocomplete="nickname"></label>
+      <label class="fld">E-posta<input type="email" name="email" autocomplete="email"></label>
+      <label class="fld">Şifre<input type="password" name="pw" autocomplete="new-password"><span class="note">En az 8 karakter; harf ve rakam içermeli.</span></label>
+      <label class="fld">Şifre (tekrar)<input type="password" name="pw2" autocomplete="new-password"></label>
+      <button class="btn pri">Hesap oluştur</button><p class="msg" aria-live="polite"></p>
+      <p class="meta" style="margin:0">Zaten hesabınız var mı? <a href="#login">Giriş yapın</a></p></form>`}`;
+  else body = `<h1>Şifremi unuttum</h1><form class="form panel" data-form="forgot" novalidate><p class="meta" style="margin:0">E-posta adresinizi yazın; şifre sıfırlama bağlantısı gönderelim.</p>
+      <label class="fld">E-posta<input type="email" name="email" autocomplete="email"></label><button class="btn pri">Bağlantı gönder</button><p class="msg" aria-live="polite"></p></form><p class="meta"><a href="#login">← Girişe dön</a></p>`;
+  app.innerHTML = `<div class="wrap"><div class="auth">${body}</div></div>`;
 }
 
-function route() {
+function profilePage(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return notFound();
+  const self = me() && me().id === id;
+  if (!u.public && !self && !staff()) { app.innerHTML = `<div class="wrap"><h1>Bu profil gizli</h1><p class="meta">Kullanıcı profilini herkese açık paylaşmıyor.</p></div>`; return; }
+  const favs = db.favs.filter(f => f.uid === id).map(f => get(f.slug)).filter(Boolean);
+  const cms = db.comments.filter(c => c.uid === id && !c.hidden && get(c.slug)).sort((a,b) => b.at - a.at).slice(0, 5);
+  app.innerHTML = `<div class="wrap"><div class="ph">${av(u,"lg")}<div><h1>${esc(u.name)}</h1><div class="meta">${ROLE[u.role]} · Üyelik: ${fmtD(u.created)}${u.public ? "" : " · Gizli profil"}${banned(u) ? " · Yasaklı" : ""}</div></div></div>
+    ${u.bio ? `<p>${esc(u.bio)}</p>` : ""}<h2>Favoriler</h2>${favs.length ? `<div class="grid" style="margin-bottom:24px">${favs.map(s => `<a class="card" href="#series-${s.slug}">${cover(s)}<b>${esc(s.title)}</b></a>`).join("")}</div>` : `<p class="meta">Favori yok.</p>`}
+    <h2>Son yorumlar</h2>${cms.length ? `<ul class="cms">${cms.map(c => `<li class="cm"><div class="hd"><a href="#series-${c.slug}">${esc(sget(c.slug).title)}${c.ch ? " · Bölüm " + c.ch : ""}</a><span class="meta">${rel(c.at)}</span></div><p class="txt ${c.spoiler ? "blur" : ""}">${esc(c.text)}</p></li>`).join("")}</ul>` : `<p class="meta">Yorum yok.</p>`}</div>`;
+}
+
+const shell = (items, h, label, body) => `<div class="wrap side"><nav aria-label="${label}">${items.map(([k,l]) => `<a href="#${k}" ${k===h ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav><div>${body}</div></div>`;
+const ACC = [["account","Genel bakış"],["account-library","Kütüphanem"],["account-history","Okuma geçmişi"],["account-notifications","Bildirimler"],["account-comments","Yorumlarım"],["account-profile","Profil"],["account-prefs","Ayarlar"],["account-security","Güvenlik"]];
+const ACCV = {
+  account: u => { const favs = db.favs.filter(f => f.uid === u.id && get(f.slug)).length, un = db.notifs.filter(n => n.uid === u.id && !n.read).length, prog = progressList().slice(0, 3);
+    return `<div class="ph">${av(u,"lg")}<div><h1>${esc(u.name)}</h1><div class="meta">${esc(u.email)} · ${ROLE[u.role]} · Üyelik: ${fmtD(u.created)}</div></div></div>
+      <div class="stats">${stat("Takip edilen seri", favs, "#account-library")}${stat("Okunan bölüm", db.history.filter(x => x.uid === u.id).length, "#account-history")}${stat("Okunmamış bildirim", un, "#account-notifications")}${stat("Yorum", db.comments.filter(c => c.uid === u.id).length, "#account-comments")}</div>
+      <h2>Okumaya devam et</h2>${prog.length ? `<ul class="chs">${prog.map(p => `<li><a href="#read-${p.slug}-${p.chapter}-${p.page}"><span>${esc(get(p.slug).title)} · Bölüm ${p.chapter}</span><span class="meta">Sayfa ${p.page}/${p.total || 8}</span></a></li>`).join("")}</ul>` : `<div class="empty">Henüz okuma yok. <a href="#home">Serilere göz atın</a>.</div>`}`; },
+  "account-library": u => { const list = db.favs.filter(f => f.uid === u.id).map(f => ({ f, s:get(f.slug) })).filter(x => x.s);
+    return `<h1>Kütüphanem</h1><p class="meta">Takip ettiğiniz seriler. Bildirim açıksa yeni bölüm yayımlanınca haber verilir.</p>${list.length ? `<div class="lib">${list.map(({f,s}) => `<div class="item">${cover(s,"")}<div class="grow"><b><a href="#series-${s.slug}">${esc(s.title)}</a></b><div class="meta">${chs(s).length} bölüm · ${STATUS[s.status]}</div>
+      <div class="acts" style="margin:10px 0 0"><button class="btn sm" data-act="favNotify" data-id="${s.slug}" aria-pressed="${f.notify}">Bildirim: ${f.notify ? "Açık" : "Kapalı"}</button>${ask("favRm:" + s.slug, "Kaldır", "Evet, kaldır")}</div></div></div>`).join("")}</div>` : `<div class="empty">Henüz takip ettiğiniz seri yok.</div>`}`; },
+  "account-history": u => { const list = db.history.filter(x => x.uid === u.id && get(x.slug)).sort((a,b) => b.at - a.at);
+    return `<div class="ask" style="justify-content:space-between"><h1>Okuma geçmişi</h1>${list.length ? ask("histClear:x", "Tümünü temizle", "Evet, temizle") : ""}</div><p class="meta">Bir bölümün son sayfasına ulaştığınızda buraya eklenir.</p>
+      ${list.length ? `<ul class="chs">${list.map(x => { const s = get(x.slug), c = s.chapters.find(c => c.number === x.ch); return `<li class="hrow"><a href="#read-${s.slug}-${x.ch}-1">${esc(s.title)} · Bölüm ${x.ch}${c ? ": " + esc(c.title) : ""}</a><span class="meta">${rel(x.at)}</span><button class="btn sm" data-act="histRm" data-id="${x.id}" aria-label="Geçmişten sil">Sil</button></li>`; }).join("")}</ul>` : `<div class="empty">Geçmiş boş.</div>`}`; },
+  "account-notifications": u => { const list = db.notifs.filter(n => n.uid === u.id), un = list.filter(n => !n.read).length;
+    return `<div class="ask" style="justify-content:space-between"><h1>Bildirimler</h1>${un ? `<button class="btn sm" data-act="nAll">Tümünü okundu yap</button>` : ""}</div><p class="meta">${un} okunmamış bildirim.</p>
+      ${list.length ? `<ul class="chs">${list.map(n => `<li class="hrow ${n.read ? "" : "unread"}"><a href="${esc(n.href)}" data-act="nOpen" data-id="${n.id}">${esc(n.text)}</a><span class="meta">${rel(n.at)}</span>${n.read ? "" : `<button class="btn sm" data-act="nRead" data-id="${n.id}">Okundu</button>`}<button class="btn sm" data-act="nRm" data-id="${n.id}">Sil</button></li>`).join("")}</ul>` : `<div class="empty">Bildirim yok.</div>`}`; },
+  "account-comments": u => { const list = db.comments.filter(c => c.uid === u.id).sort((a,b) => b.at - a.at);
+    return `<h1>Yorumlarım</h1>${list.length ? `<ul class="cms">${list.map(c => { const s = sget(c.slug), href = c.ch ? `#read-${c.slug}-${c.ch}-1` : `#series-${c.slug}`;
+      return `<li class="cm ${c.hidden ? "hid" : ""}"><div class="hd"><a href="${href}">${esc(s ? s.title : c.slug)}${c.ch ? " · Bölüm " + c.ch : ""}</a><span class="meta">${rel(c.at)}</span>${c.parent ? `<span class="badge">Yanıt</span>` : ""}${c.spoiler ? `<span class="badge warn">Spoiler</span>` : ""}${c.hidden ? `<span class="badge red">Moderatör gizledi</span>` : ""}</div><p class="txt">${esc(c.text)}</p><div class="ask">${ask("cDel:" + c.id, "Sil", "Evet, sil")}</div></li>`; }).join("")}</ul>` : `<div class="empty">Henüz yorum yazmadınız.</div>`}`; },
+  "account-profile": u => `<h1>Profil</h1><form class="form panel" data-form="profile" novalidate><div class="ph" style="margin:0">${av(u,"lg")}<span class="meta">Demo: avatar yüklemek yerine renk seçilir.</span></div>
+      <label class="fld">Görünen ad<input name="name" value="${esc(u.name)}" maxlength="32"></label>
+      <label class="fld">Biyografi<textarea name="bio" rows="3" maxlength="300">${esc(u.bio)}</textarea></label>
+      <fieldset class="fld"><legend>Avatar rengi</legend><div class="sw">${COLORS.map((c,i) => `<label><input type="radio" name="color" value="${c}" ${c===u.color ? "checked" : ""}><i style="background:${c}"></i><span class="sr">Renk ${i+1}</span></label>`).join("")}</div></fieldset>
+      <label class="chk"><input type="checkbox" name="public" ${u.public ? "checked" : ""}> Profilim herkese açık (favoriler ve son yorumlar)</label>
+      <div class="ask"><button class="btn pri">Kaydet</button><a class="btn" href="#u-${u.id}">Profili görüntüle</a></div><p class="msg" aria-live="polite"></p></form>`,
+  "account-prefs": u => `<h1>Ayarlar</h1><form class="form panel" data-form="prefs"><h2>Okuma</h2>
+      <label class="fld">Varsayılan okuma yönü<select name="dir"><option value="">Serinin varsayılanı</option>${Object.keys(DIR).map(d => `<option value="${d}" ${u.prefs.dir===d ? "selected" : ""}>${DIR[d]}</option>`).join("")}</select></label>
+      <fieldset class="fld"><legend>Tema</legend>${[["system","Sistem"],["light","Açık"],["dark","Koyu"]].map(([v,l]) => `<label class="chk"><input type="radio" name="theme" value="${v}" ${u.prefs.theme===v ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
+      <p class="note" style="margin:0">Tema bu tarayıcıda hemen uygulanır; okuyucu her zaman karanlıktır. Okuyucuda bir seri için seçtiğiniz yön bu ayarın önüne geçer.</p>
+      <button class="btn pri">Kaydet</button><p class="msg" aria-live="polite"></p></form>
+    <form class="form panel" data-form="nprefs"><h2>Bildirim tercihleri</h2>
+      <label class="chk"><input type="checkbox" name="nNew" ${u.prefs.nNew ? "checked" : ""}> Takip ettiğim serilerde yeni bölüm</label>
+      <label class="chk"><input type="checkbox" name="nReply" ${u.prefs.nReply ? "checked" : ""}> Yorumuma yanıt</label>
+      <label class="chk"><input type="checkbox" name="nMod" ${u.prefs.nMod ? "checked" : ""}> Moderasyon bildirimleri</label>
+      <button class="btn pri">Kaydet</button><p class="msg" aria-live="polite"></p></form>`,
+  "account-security": u => { const ss = db.sessions.filter(s => s.uid === u.id).sort((a,b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || b.at - a.at);
+    return `<h1>Güvenlik</h1><form class="form panel" data-form="password" novalidate><h2>Şifre değiştir</h2>
+      <label class="fld">Mevcut şifre<input type="password" name="cur" autocomplete="current-password"></label>
+      <label class="fld">Yeni şifre<input type="password" name="pw" autocomplete="new-password"><span class="note">En az 8 karakter; harf ve rakam içermeli.</span></label>
+      <label class="fld">Yeni şifre (tekrar)<input type="password" name="pw2" autocomplete="new-password"></label>
+      <p class="note" style="margin:0">Demo hesaplarının şifresi: demo1234. Şifre değişince diğer oturumlar kapatılır.</p><button class="btn pri">Şifreyi değiştir</button><p class="msg" aria-live="polite"></p></form>
+    <form class="form panel" data-form="email" novalidate><h2>E-posta</h2><p class="meta" style="margin:0">Şu anki adres: ${esc(u.email)}</p>
+      <label class="fld">Yeni e-posta<input type="email" name="email" autocomplete="email"></label><button class="btn pri">E-postayı değiştir</button><p class="msg" aria-live="polite"></p></form>
+    <section class="panel"><h2>Açık oturumlar</h2>${ss.length ? `<ul class="chs">${ss.map(s => `<li class="hrow"><span style="flex:1;padding:8px 0">${esc(s.device)}${s.current ? ` <span class="badge on">Bu oturum</span>` : ""}<br><span class="meta">Son etkinlik: ${rel(s.at)}</span></span>${s.current ? "" : `<button class="btn sm" data-act="sesRm" data-id="${s.id}">Kapat</button>`}</li>`).join("")}</ul>` : `<p class="meta">Oturum yok.</p>`}
+      ${ss.filter(s => !s.current).length ? `<div class="acts" style="margin-bottom:0"><button class="btn sm" data-act="sesOthers">Diğer tüm oturumları kapat</button></div>` : ""}</section>
+    <section class="panel"><h2>Hesabı sil</h2><p class="meta">Hesabınız, favorileriniz ve bildirimleriniz silinir; yorumlarınız “Silinmiş kullanıcı” adıyla kalır. Bu işlem geri alınamaz.</p>${ask("delAccount:x", "Hesabımı sil", "Evet, kalıcı olarak sil", "btn danger")}</section>`; },
+};
+function account(h) {
+  const u = me();
+  if (!u) return forbidden();
+  if (!ACCV[h]) return notFound();
+  app.innerHTML = shell(ACC, h, "Hesap menüsü", ACCV[h](u));
+}
+
+const ADM = [["admin","Genel bakış"],["admin-series","Seriler"],["admin-genres","Türler"],["admin-moderation","Yorumlar ve şikâyetler"],["admin-users","Kullanıcılar",1],["admin-audit","Denetim kaydı",1],["admin-site","Site ayarları",1]];
+const auditTbl = list => tbl(["Zaman","Kim","Tür","İşlem"], list.map(a => [fmt(a.at), esc(user(a.uid).name), `<span class="badge">${esc(a.type)}</span>`, esc(a.text)]), "Kayıt yok.");
+function aDash() {
+  const t = now(), ch = db.series.reduce((n,s) => n + s.chapters.length, 0), open = db.reports.filter(r => r.status === "open").length;
+  const top = [...db.series].sort((a,b) => b.views - a.views).slice(0, 5);
+  return `<h1>Genel bakış</h1><div class="stats">${stat("Kullanıcı", db.users.length, admin() ? "#admin-users" : "")}${stat("Seri", db.series.length, "#admin-series")}${stat("Bölüm", ch)}${stat("Yorum", db.comments.length, "#admin-moderation")}${stat("Açık şikâyet", open, "#admin-moderation")}${stat("Son 7 günde yeni kullanıcı", db.users.filter(u => u.created > t - 7*DAY).length)}</div>
+    <h2>En çok okunanlar</h2>${tbl(["Seri","Görüntülenme","Bölüm","Durum"], top.map(s => [`<a href="#series-${s.slug}">${esc(s.title)}</a>`, s.views, s.chapters.length, s.published ? "Yayında" : `<span class="badge warn">Taslak</span>`]))}
+    ${admin() ? `<h2>Son denetim kayıtları</h2>${auditTbl(db.audit.slice(0, 5))}<a class="btn sm" href="#admin-audit">Tümünü gör</a>` : `<p class="meta">Moderatör olarak içerik ve yorumları yönetebilirsiniz; silme, kullanıcılar ve ayarlar yalnızca admin içindir.</p>`}`;
+}
+function aSeries() {
+  drawList = () => { const q = trl(ui.sq || ""), list = db.series.filter(s => (!q || trl(s.title).includes(q) || s.slug.includes(q)) && (!ui.sst || s.status === ui.sst) && (!ui.spub || String(s.published) === ui.spub));
+    document.getElementById("res").innerHTML = tbl(["Seri","Durum","Bölüm","Görüntülenme","İşlemler"], list.map(s => [
+      `<a href="#admin-series-edit-${s.slug}"><b>${esc(s.title)}</b></a> ${s.published ? "" : `<span class="badge warn">Taslak</span>`}<br><span class="meta">${s.slug}</span>`, STATUS[s.status], s.chapters.length, s.views,
+      `<span class="ask"><a class="btn sm" href="#admin-series-edit-${s.slug}">Düzenle</a><a class="btn sm" href="#admin-chapters-${s.slug}">Bölümler</a>${admin() ? ask("seriesDel:" + s.slug, "Sil", "Evet, sil", "btn sm danger") : ""}</span>`]), "Seri bulunamadı."); };
+  return `<div class="ask" style="justify-content:space-between"><h1>Seriler</h1><a class="btn pri" href="#admin-series-new">Yeni seri</a></div>
+    <div class="tools"><input class="in" type="search" data-filter="sq" placeholder="Başlık veya slug ara" aria-label="Seri ara" value="${esc(ui.sq || "")}">
+      <select class="in" data-filter="sst" aria-label="Durum filtresi"><option value="">Tüm durumlar</option>${Object.keys(STATUS).map(k => `<option value="${k}" ${ui.sst===k ? "selected" : ""}>${STATUS[k]}</option>`).join("")}</select>
+      <select class="in" data-filter="spub" aria-label="Yayın filtresi"><option value="">Yayında ve taslak</option><option value="true" ${ui.spub==="true" ? "selected" : ""}>Yayında</option><option value="false" ${ui.spub==="false" ? "selected" : ""}>Taslak</option></select></div><div id="res"></div>`;
+}
+function aSeriesForm(s) {
+  const v = s || { title:"", slug:"", alt:"", author:"", artist:"", description:"", genres:[], status:"ongoing", direction:"rtl", hue:Math.floor(Math.random()*360), published:false };
+  post = () => { const f = app.querySelector("form[data-form=series]"), t = f.elements.title, sl = f.elements.slug, col = f.elements.color, pv = document.getElementById("cprev");
+    const prev = () => { pv.innerHTML = cover({ title:t.value || "Yeni seri", hue:hexHue(col.value) }); };
+    t.addEventListener("input", () => { if (!s && !sl.dataset.touched) { let b = slugify(t.value), x = b, n = 2; while (sget(x)) x = `${b}-${n++}`; sl.value = t.value ? x : ""; } prev(); });
+    sl.addEventListener("input", () => { sl.dataset.touched = "1"; });
+    col.addEventListener("input", prev); };
+  return `<p><a class="meta" href="#admin-series">← Seriler</a></p><h1>${s ? "Seriyi düzenle" : "Yeni seri"}</h1>
+  <form class="form" data-form="series" data-slug="${s ? s.slug : ""}" novalidate>
+    <div class="ph" style="margin:0"><div class="cprev" id="cprev">${cover(v)}</div><label class="fld">Kapak rengi<input type="color" name="color" value="${hueHex(v.hue)}"><span class="note">Demo: kapak yüklemek yerine renk seçilir.</span></label></div>
+    <label class="fld">Başlık<input name="title" maxlength="120" value="${esc(v.title)}"></label>
+    <label class="fld">Slug<input name="slug" maxlength="60" value="${esc(v.slug)}" ${s ? "readonly" : ""} autocapitalize="off"><span class="note">${s ? "Demo: mevcut serinin slug'ı değiştirilemez." : "Başlıktan otomatik üretilir; yalnızca küçük harf, rakam ve tire."}</span></label>
+    <label class="fld">Alternatif adlar<input name="alt" maxlength="200" value="${esc(v.alt)}"></label>
+    <label class="fld">Yazar<input name="author" maxlength="80" value="${esc(v.author)}"></label>
+    <label class="fld">Çizer<input name="artist" maxlength="80" value="${esc(v.artist)}"></label>
+    <label class="fld">Açıklama<textarea name="description" rows="4" maxlength="2000">${esc(v.description)}</textarea></label>
+    <fieldset class="fld"><legend>Türler</legend><div class="gchk">${db.genres.map(g => `<label class="chk"><input type="checkbox" name="genres" value="${esc(g)}" ${v.genres.includes(g) ? "checked" : ""}> ${esc(g)}</label>`).join("")}</div></fieldset>
+    <label class="fld">Durum<select name="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${v.status===k ? "selected" : ""}>${STATUS[k]}</option>`).join("")}</select></label>
+    <label class="fld">Okuma yönü<select name="direction">${Object.keys(DIR).map(k => `<option value="${k}" ${v.direction===k ? "selected" : ""}>${DIR[k]}</option>`).join("")}</select></label>
+    <label class="chk"><input type="checkbox" name="published" ${v.published ? "checked" : ""}> Yayında (işaretsizse taslak; yalnızca yetkililer görür)</label>
+    <div class="ask"><button class="btn pri">${s ? "Kaydet" : "Seriyi oluştur"}</button><a class="btn" href="#admin-series">Vazgeç</a>${s ? `<a class="btn" href="#admin-chapters-${s.slug}">Bölümler</a>` : ""}</div><p class="msg" aria-live="polite"></p></form>`;
+}
+function aChapters(s) {
+  const list = [...s.chapters].sort((a,b) => a.number - b.number), next = list.length ? list[list.length-1].number + 1 : 1, sel = list.find(c => c.number === ui.pg);
+  return `<p><a class="meta" href="#admin-series">← Seriler</a></p><h1>${esc(s.title)}: bölümler</h1>
+    <div class="tools"><a class="btn sm" href="#series-${s.slug}">Seriyi görüntüle</a><a class="btn sm" href="#admin-series-edit-${s.slug}">Seriyi düzenle</a></div>
+    ${tbl(["No","Başlık","Yayın","Sayfa","Okunma","İşlemler"], list.map(c => [c.number, esc(c.title), `${fmt(c.publishAt)}${live(c) ? "" : ` <span class="badge warn">Zamanlanmış</span>`}`, c.order.length, c.views,
+      `<span class="ask"><button class="btn sm" data-act="pgSel" data-id="${c.number}" aria-pressed="${ui.pg===c.number}">Sayfalar</button><a class="btn sm" href="#read-${s.slug}-${c.number}-1">Oku</a>${admin() ? ask(`chDel:${s.slug}|${c.number}`, "Sil", "Evet, sil", "btn sm danger") : ""}</span>`]), "Henüz bölüm yok. Aşağıdan ekleyin.")}
+    ${sel ? `<section class="panel"><h2>Bölüm ${sel.number} sayfaları</h2><p class="meta" style="margin:0">Sırayı yukarı/aşağı düğmeleriyle değiştirin. “Görsel #” özgün yükleme sırasını gösterir.</p><div class="thumbs">${sel.order.map((img, i) => `<figure>${page(s, sel.number, img, i+1, sel.order.length, false)}<figcaption><span>${i+1}</span>
+      <button class="btn sm" data-act="pgMove" data-id="${s.slug}|${sel.number}|${i}|-1" ${i ? "" : "disabled"} aria-label="Sayfa ${i+1} yukarı">↑</button><button class="btn sm" data-act="pgMove" data-id="${s.slug}|${sel.number}|${i}|1" ${i < sel.order.length-1 ? "" : "disabled"} aria-label="Sayfa ${i+1} aşağı">↓</button>${admin() ? `<button class="btn sm danger" data-act="pgDel" data-id="${s.slug}|${sel.number}|${i}" aria-label="Sayfa ${i+1} sil">Sil</button>` : ""}</figcaption></figure>`).join("")}</div><button class="btn sm" data-act="pgSel" data-id="">Kapat</button></section>` : ""}
+    <h2>Bölüm ekle</h2><form class="form panel" data-form="chapter" data-slug="${s.slug}" novalidate>
+      <label class="fld">Bölüm numarası<input type="number" name="number" min="1" step="1" value="${next}" inputmode="numeric"></label>
+      <label class="fld">Başlık<input name="title" maxlength="120"></label>
+      <label class="fld">Yayın zamanı<input type="datetime-local" name="at"><span class="note">Boş bırakılırsa hemen yayımlanır. İleri bir tarih seçilirse “Zamanlanmış” olur ve okurlara görünmez.</span></label>
+      <label class="fld">Sayfa sayısı (1–20)<input type="number" name="pages" min="1" max="20" value="8" inputmode="numeric"><span class="note">Demo: görsel yüklemek yerine sayfalar otomatik üretilir.</span></label>
+      <button class="btn pri">Bölümü ekle</button><p class="msg" aria-live="polite"></p></form>`;
+}
+function aGenres() {
+  const use = g => db.series.filter(s => s.genres.includes(g)).length;
+  return `<h1>Türler</h1><form class="ask panel" data-form="genre" novalidate><label class="sr" for="gn">Yeni tür adı</label><input class="in" id="gn" name="name" maxlength="30" placeholder="Yeni tür adı"><button class="btn pri">Ekle</button><p class="msg" aria-live="polite" style="flex-basis:100%"></p></form>
+    ${tbl(["Tür","Kullanım","İşlemler"], db.genres.map(g => [ui.gEdit === g ? `<form class="ask" data-form="genreRename" data-name="${esc(g)}" novalidate><label class="sr" for="ge">Yeni ad</label><input class="in" id="ge" name="name" value="${esc(g)}" maxlength="30"><button class="btn sm pri">Kaydet</button><button type="button" class="btn sm" data-act="uiCancel">Vazgeç</button><p class="msg"></p></form>` : esc(g),
+      `${use(g)} seri`, ui.gEdit === g ? "" : `<span class="ask"><button class="btn sm" data-act="gEdit" data-id="${esc(g)}">Yeniden adlandır</button>${admin() ? ask("gDel:" + g, "Sil", `Evet, sil${use(g) ? ` (${use(g)} seriden çıkar)` : ""}`, "btn sm danger") : ""}</span>`]), "Tür yok.")}`;
+}
+function aModeration() {
+  const ST = { open:"Açık", resolved:"Çözüldü", rejected:"Reddedildi" };
+  const cLink = c => { const s = sget(c.slug); return `<a href="${c.ch ? `#read-${c.slug}-${c.ch}-1` : `#series-${c.slug}`}">${esc(s ? s.title : c.slug)}${c.ch ? " · B" + c.ch : ""}</a>`; };
+  const cActs = c => `<span class="ask"><button class="btn sm" data-act="cmHide" data-id="${c.id}">${c.hidden ? "Göster" : "Gizle"}</button>${admin() ? ask("cmDel:" + c.id, "Kalıcı sil", "Evet, sil", "btn sm danger") : ""}</span>`;
+  drawList = () => {
+    const rs = db.reports.filter(r => !ui.rst || r.status === ui.rst).sort((a,b) => b.at - a.at);
+    document.getElementById("res").innerHTML = tbl(["Yorum","Neden","Şikâyet eden","Durum","İşlemler"], rs.map(r => { const c = db.comments.find(x => x.id === r.cid);
+      return [c ? `<span><b>${esc(user(c.uid).name)}</b> · ${cLink(c)}${c.hidden ? ` <span class="badge red">Gizli</span>` : ""}<br>${esc(c.text)}</span>` : `<span class="meta">(silinmiş yorum)</span>`, esc(r.reason), `<span>${esc(user(r.uid).name)}<br><span class="meta">${rel(r.at)}</span></span>`, `<span class="badge ${r.status === "open" ? "warn" : ""}">${ST[r.status]}</span>`,
+        `<span class="ask">${r.status === "open" ? `<button class="btn sm" data-act="repSet" data-id="${r.id}|resolved">Çözüldü</button><button class="btn sm" data-act="repSet" data-id="${r.id}|rejected">Reddet</button>` : `<button class="btn sm" data-act="repSet" data-id="${r.id}|open">Yeniden aç</button>`}${c ? cActs(c) : ""}</span>`]; }), "Bu filtrede şikâyet yok.");
+    const q = trl(ui.cq || ""), cs = db.comments.filter(c => !q || trl(c.text).includes(q) || trl(user(c.uid).name).includes(q)).sort((a,b) => b.at - a.at);
+    document.getElementById("res2").innerHTML = tbl(["Yorum","Yazar","Yer","Durum","İşlemler"], cs.map(c => [esc(c.text), esc(user(c.uid).name), cLink(c), c.hidden ? `<span class="badge red">Gizli</span>` : "Görünür", cActs(c)]), "Yorum bulunamadı.");
+  };
+  if (ui.rst === undefined) ui.rst = "open";
+  return `<h1>Yorumlar ve şikâyetler</h1><h2>Şikâyet kuyruğu</h2><div class="tools"><select class="in" data-filter="rst" aria-label="Şikâyet durumu"><option value="">Tümü</option>${Object.keys(ST).map(k => `<option value="${k}" ${ui.rst===k ? "selected" : ""}>${ST[k]}</option>`).join("")}</select></div><div id="res"></div>
+    <h2>Tüm yorumlar</h2><div class="tools"><input class="in" type="search" data-filter="cq" placeholder="Yorum metni veya yazar ara" aria-label="Yorumlarda ara" value="${esc(ui.cq || "")}"></div><div id="res2"></div>`;
+}
+function aUsers() {
+  drawList = () => { const q = trl(ui.uq || ""), list = db.users.filter(u => (!q || trl(u.name).includes(q) || u.email.includes(q)) && (!ui.ur || (ui.ur === "banned" ? banned(u) : u.role === ui.ur)));
+    document.getElementById("res").innerHTML = tbl(["Kullanıcı","E-posta","Rol","Durum","Katılım",""], list.map(u => [`<span class="ask">${av(u)}<a href="#admin-user-${u.id}">${esc(u.name)}</a></span>`, esc(u.email), ROLE[u.role], banned(u) ? `<span class="badge red">Yasaklı</span>` : `<span class="badge on">Etkin</span>`, fmtD(u.created), `<a class="btn sm" href="#admin-user-${u.id}">Yönet</a>`]), "Kullanıcı bulunamadı."); };
+  return `<h1>Kullanıcılar</h1><div class="tools"><input class="in" type="search" data-filter="uq" placeholder="Ad veya e-posta ara" aria-label="Kullanıcı ara" value="${esc(ui.uq || "")}">
+    <select class="in" data-filter="ur" aria-label="Rol filtresi"><option value="">Tüm roller</option>${["user","moderator","admin"].map(r => `<option value="${r}" ${ui.ur===r ? "selected" : ""}>${ROLE[r]}</option>`).join("")}<option value="banned" ${ui.ur==="banned" ? "selected" : ""}>Yasaklılar</option></select></div><div id="res"></div>`;
+}
+function aUser(u) {
+  const self = me().id === u.id, b = banned(u), ss = db.sessions.filter(s => s.uid === u.id).length;
+  return `<p><a class="meta" href="#admin-users">← Kullanıcılar</a></p><div class="ph">${av(u,"lg")}<div><h1>${esc(u.name)}</h1><div class="meta">${esc(u.email)} · Üyelik: ${fmtD(u.created)} · ${db.comments.filter(c => c.uid === u.id).length} yorum${self ? " · Bu sizsiniz" : ""}</div></div></div>
+    <form class="form panel" data-form="role" data-id="${u.id}"><h2>Rol</h2><label class="fld">Rol<select name="role" ${self ? "disabled" : ""}>${["user","moderator","admin"].map(r => `<option value="${r}" ${u.role===r ? "selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label>${self ? `<p class="note" style="margin:0">Kendi rolünüzü değiştiremezsiniz.</p>` : `<button class="btn pri">Rolü kaydet</button>`}<p class="msg" aria-live="polite"></p></form>
+    <section class="panel"><h2>Yasaklama</h2>${b ? `<p><span class="badge red">Yasaklı</span> Gerekçe: ${esc(u.ban.reason)} · ${u.ban.until ? "Bitiş: " + fmt(u.ban.until) : "Süresiz"}</p><button class="btn" data-act="unban" data-id="${u.id}">Yasağı kaldır</button>`
+      : `<form class="form" data-form="ban" data-id="${u.id}" novalidate><label class="fld">Gerekçe<input name="reason" maxlength="200" placeholder="ör. Spam paylaşımı"></label><label class="fld">Süre<select name="days"><option value="1">1 gün</option><option value="7">7 gün</option><option value="30">30 gün</option><option value="0">Süresiz</option></select></label><button class="btn danger">Yasakla</button><p class="msg" aria-live="polite"></p></form>`}</section>
+    <section class="panel"><h2>Oturumlar</h2><p class="meta">${ss} açık oturum.</p><button class="btn" data-act="revoke" data-id="${u.id}" ${ss ? "" : "disabled"}>${self ? "Diğer oturumlarımı kapat" : "Tüm oturumları kapat"}</button></section>
+    <section class="panel"><h2>Kullanıcıyı sil</h2>${self ? `<p class="meta">Kendinizi buradan silemezsiniz.</p>` : `<p class="meta">Kullanıcı ve verileri silinir; yorumları “Silinmiş kullanıcı” adıyla kalır.</p>${ask("userDel:" + u.id, "Kullanıcıyı sil", "Evet, sil", "btn danger")}`}</section>`;
+}
+function aAudit() {
+  drawList = () => { const q = trl(ui.aq || ""), list = db.audit.filter(a => (!ui.at || a.type === ui.at) && (!q || trl(a.text).includes(q) || trl(user(a.uid).name).includes(q)));
+    const n = ui.an || 25; document.getElementById("res").innerHTML = auditTbl(list.slice(0, n)) + (list.length > n ? `<button class="btn sm" data-act="aMore">Daha fazla göster (${list.length - n})</button>` : ""); };
+  return `<h1>Denetim kaydı</h1><p class="meta">Her yetkili işlem buraya yazılır.</p><div class="tools"><select class="in" data-filter="at" aria-label="Tür filtresi"><option value="">Tüm türler</option>${TYPES.map(t => `<option ${ui.at===t ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <input class="in" type="search" data-filter="aq" placeholder="Kişi veya işlem ara" aria-label="Kayıtlarda ara" value="${esc(ui.aq || "")}"></div><div id="res"></div>`;
+}
+function aSite() {
+  const s = db.settings;
+  return `<h1>Site ayarları</h1><form class="form panel" data-form="site" novalidate>
+    <label class="fld">Site adı<input name="name" maxlength="40" value="${esc(s.name)}"></label>
+    <label class="fld">Duyuru<textarea name="announcement" rows="2" maxlength="200" placeholder="Boş bırakılırsa duyuru şeridi gösterilmez">${esc(s.announcement)}</textarea></label>
+    <label class="chk"><input type="checkbox" name="registration" ${s.registration ? "checked" : ""}> Yeni kayıtlar açık</label>
+    <label class="chk"><input type="checkbox" name="comments" ${s.comments ? "checked" : ""}> Yorumlar açık</label>
+    <label class="chk"><input type="checkbox" name="maintenance" ${s.maintenance ? "checked" : ""}> Bakım modu (misafir ve kullanıcılar bakım sayfasını görür)</label>
+    <label class="fld">En büyük yükleme boyutu (MB)<input type="number" name="maxUpload" min="1" max="100" value="${s.maxUpload}"></label>
+    <button class="btn pri">Ayarları kaydet</button><p class="msg" aria-live="polite"></p></form>`;
+}
+function adminRoute(h) {
+  if (!staff()) return forbidden();
+  let m, s, body, nav = h;
+  if (h === "admin") body = aDash();
+  else if (h === "admin-series") body = aSeries();
+  else if (h === "admin-series-new") { body = aSeriesForm(null); nav = "admin-series"; }
+  else if ((m = h.match(/^admin-series-edit-(.+)$/))) { s = sget(m[1]); body = s && aSeriesForm(s); nav = "admin-series"; }
+  else if ((m = h.match(/^admin-chapters-(.+)$/))) { s = sget(m[1]); body = s && aChapters(s); nav = "admin-series"; }
+  else if (h === "admin-genres") body = aGenres();
+  else if (h === "admin-moderation") body = aModeration();
+  else if (/^admin-(users|user-.+|audit|site)$/.test(h)) {
+    if (!admin()) return forbidden();
+    if (h === "admin-users") body = aUsers();
+    else if (h === "admin-audit") body = aAudit();
+    else if (h === "admin-site") body = aSite();
+    else { const u = db.users.find(x => x.id === h.slice(11)); body = u && aUser(u); nav = "admin-users"; }
+  }
+  if (!body) { drawList = post = null; return notFound(); }
+  app.innerHTML = shell(ADM.filter(x => !x[2] || admin()), nav, "Admin menüsü", body);
+}
+
+function route(keep) {
   if (cleanup) { cleanup(); cleanup = null; }
   document.body.classList.remove("reading");
+  publishDue(); applyTheme();
   const h = location.hash.slice(1) || "home";
-  document.getElementById("nHome").toggleAttribute("aria-current", h === "home" || h.startsWith("series-"));
-  document.getElementById("nLib").toggleAttribute("aria-current", h === "library");
-  document.querySelectorAll(".nav[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
-  let m;
-  if (h === "home") home();
-  else if (h === "library") { askClear = false; library(); }
-  else if ((m = h.match(/^series-([a-z-]+)$/)) && get(m[1])) series(get(m[1]));
-  else if ((m = h.match(/^read-([a-z-]+?)-(\d+)-(\d+)$/)) && get(m[1])) reader(get(m[1]), Number(m[2]), Number(m[3]));
+  if (!keep) { confirmKey = null; ui = { rev:{} }; }
+  rf = null; drawList = null; post = null;
+  header(h);
+  let m, s;
+  if (db.settings.maintenance && !staff() && !/^(login|register|forgot)$/.test(h)) maintenance();
+  else if (h === "home") home();
+  else if (h === "library") library();
+  else if ((m = h.match(/^series-(.+)$/))) (s = get(m[1])) ? series(s, keep) : notFound();
+  else if ((m = h.match(/^read-(.+)-(\d+)-(\d+)$/))) (s = get(m[1])) ? reader(s, Number(m[2]), Number(m[3]), keep) : notFound();
+  else if (/^(login|register|forgot)$/.test(h)) authPage(h);
+  else if (h.startsWith("account")) account(h);
+  else if (h.startsWith("admin")) adminRoute(h);
+  else if ((m = h.match(/^u-(.+)$/))) profilePage(m[1]);
   else notFound();
-  if (!document.body.classList.contains("reading")) window.scrollTo({ top:0 });
+  if (drawList) drawList();
+  if (post) post();
+  commit();
+  if (!keep && !document.body.classList.contains("reading")) window.scrollTo({ top:0 });
 }
-window.addEventListener("hashchange", route);
+
+const need = () => { if (me()) return true; toast("Bu işlem için giriş yapın."); go("#login"); return false; };
+const cmt = id => db.comments.find(c => c.id === id);
+const rmComment = id => { const ids = [id, ...db.comments.filter(c => c.parent === id).map(c => c.id)]; db.comments = db.comments.filter(c => !ids.includes(c.id)); db.reports.forEach(r => { if (ids.includes(r.cid) && r.status === "open") r.status = "resolved"; }); };
+const rmUser = id => { db.users = db.users.filter(u => u.id !== id); ["favs","sessions","notifs","history"].forEach(k => { db[k] = db[k].filter(x => x.uid !== id); }); Object.values(db.ratings).forEach(r => delete r[id]); };
+const ACT = {
+  ask: id => { confirmKey = id; refresh(); },
+  cancel: () => { confirmKey = null; refresh(); },
+  uiCancel: () => { ui.edit = ui.reply = ui.report = ui.gEdit = null; refresh(); },
+  reset: () => { try { Object.keys(localStorage).filter(k => k.startsWith("manga-reader:")).forEach(k => localStorage.removeItem(k)); } catch {} db = seed(); toast("Demo verisi sıfırlandı."); go("#home"); },
+  logout: () => { logout(); toast("Çıkış yapıldı."); go("#home"); },
+  progRm: slug => { const k = pkey(), all = load(k); delete all[slug]; save(k, all); route(true); },
+  progClear: () => { save(pkey(), {}); confirmKey = null; route(true); },
+  fav: slug => { if (!need()) return; const u = me(), f = db.favs.find(x => x.uid === u.id && x.slug === slug);
+    if (f) db.favs = db.favs.filter(x => x !== f); else db.favs.push({ uid:u.id, slug, notify:true, at:now() }); toast(f ? "Takipten çıkarıldı." : "Takip ediliyor; yeni bölümlerde bildirim alacaksınız."); route(true); },
+  rate: id => { if (!need()) return; const [slug, n] = id.split("|"); (db.ratings[slug] = db.ratings[slug] || {})[me().id] = Number(n); toast(`Puanınız: ${n}`); route(true); },
+  favNotify: slug => { const f = db.favs.find(x => x.uid === me().id && x.slug === slug); if (f) f.notify = !f.notify; route(true); },
+  favRm: slug => { db.favs = db.favs.filter(x => !(x.uid === me().id && x.slug === slug)); confirmKey = null; toast("Kütüphaneden kaldırıldı."); route(true); },
+  histRm: id => { db.history = db.history.filter(x => x.id !== id); route(true); },
+  histClear: () => { db.history = db.history.filter(x => x.uid !== me().id); confirmKey = null; route(true); },
+  nOpen: id => { const n = db.notifs.find(x => x.id === id); if (!n) return; n.read = true; commit(); go(n.href); },
+  nRead: id => { const n = db.notifs.find(x => x.id === id); if (n) n.read = true; route(true); },
+  nAll: () => { db.notifs.forEach(n => { if (n.uid === me().id) n.read = true; }); route(true); },
+  nRm: id => { db.notifs = db.notifs.filter(x => x.id !== id); route(true); },
+  reveal: id => { ui.rev[id] = true; refresh(); },
+  reply: id => { ui.reply = id; ui.edit = ui.report = null; refresh(); },
+  edit: id => { ui.edit = id; ui.reply = ui.report = null; refresh(); },
+  report: id => { ui.report = id; ui.edit = ui.reply = null; refresh(); },
+  cDel: id => { const c = cmt(id); if (c && me() && c.uid === me().id) { rmComment(id); toast("Yorum silindi."); } confirmKey = null; refresh(); },
+  cmHide: id => { const c = cmt(id); if (!c || !staff()) return; c.hidden = !c.hidden;
+    if (c.hidden) { db.reports.forEach(r => { if (r.cid === id && r.status === "open") r.status = "resolved"; }); notify(c.uid, "Bir yorumunuz moderatör tarafından gizlendi.", "#account-comments", "nMod"); }
+    log("Yorum", `${user(c.uid).name} kullanıcısının yorumu ${c.hidden ? "gizlendi" : "yeniden açıldı"}`); toast(c.hidden ? "Yorum gizlendi." : "Yorum yeniden görünür."); refresh(); },
+  cmDel: id => { const c = cmt(id); if (!c || !admin()) return; rmComment(id); log("Yorum", `${user(c.uid).name} kullanıcısının yorumu kalıcı silindi`); confirmKey = null; toast("Yorum silindi."); refresh(); },
+  repSet: id => { const [rid, st] = id.split("|"), r = db.reports.find(x => x.id === rid); if (!r) return; r.status = st;
+    log("Yorum", `Şikâyet ${{ resolved:"çözüldü", rejected:"reddedildi", open:"yeniden açıldı" }[st]} (${r.reason})`); route(true); },
+  sesRm: id => { db.sessions = db.sessions.filter(s => s.id !== id || s.current); toast("Oturum kapatıldı."); route(true); },
+  sesOthers: () => { db.sessions = db.sessions.filter(s => s.uid !== me().id || s.current); toast("Diğer oturumlar kapatıldı."); route(true); },
+  delAccount: () => { const u = me(); if (u.role === "admin" && adminCount() <= 1) { confirmKey = null; toast("Son admin hesabı silinemez."); return route(true); }
+    rmUser(u.id); db.me = db.sid = null; toast("Hesabınız silindi."); go("#home"); },
+  seriesDel: slug => { if (!admin()) return; const s = sget(slug); if (!s) return; db.series = db.series.filter(x => x.slug !== slug); db.favs = db.favs.filter(f => f.slug !== slug);
+    log("Seri", `“${s.title}” silindi`); confirmKey = null; toast("Seri silindi."); route(true); },
+  chDel: id => { if (!admin()) return; const [slug, n] = id.split("|"), s = sget(slug); s.chapters = s.chapters.filter(c => c.number !== Number(n));
+    log("Bölüm", `“${s.title}” Bölüm ${n} silindi`); confirmKey = null; ui.pg = null; toast("Bölüm silindi."); route(true); },
+  pgSel: id => { ui.pg = id ? Number(id) : null; route(true); },
+  pgMove: id => { const [slug, n, i, d] = id.split("|"), s = sget(slug), c = s.chapters.find(x => x.number === Number(n)), a = Number(i), b = a + Number(d);
+    if (b < 0 || b >= c.order.length) return; [c.order[a], c.order[b]] = [c.order[b], c.order[a]]; log("Bölüm", `“${s.title}” Bölüm ${n}: sayfa ${a+1} → ${b+1} taşındı`); route(true); },
+  pgDel: id => { if (!admin()) return; const [slug, n, i] = id.split("|"), s = sget(slug), c = s.chapters.find(x => x.number === Number(n));
+    if (c.order.length < 2) return toast("Bölümde en az bir sayfa kalmalı."); c.order.splice(Number(i), 1); log("Bölüm", `“${s.title}” Bölüm ${n}: sayfa ${Number(i)+1} silindi`); route(true); },
+  gEdit: g => { ui.gEdit = g; route(true); },
+  gDel: g => { if (!admin()) return; db.genres = db.genres.filter(x => x !== g); db.series.forEach(s => { s.genres = s.genres.filter(x => x !== g); }); log("Tür", `“${g}” silindi`); confirmKey = null; route(true); },
+  unban: id => { const u = db.users.find(x => x.id === id); u.ban = null; log("Kullanıcı", `${u.name} kullanıcısının yasağı kaldırıldı`); toast("Yasak kaldırıldı."); route(true); },
+  revoke: id => { const u = db.users.find(x => x.id === id), self = id === me().id; db.sessions = db.sessions.filter(s => s.uid !== id || (self && s.current));
+    log("Kullanıcı", `${u.name} kullanıcısının oturumları kapatıldı`); toast("Oturumlar kapatıldı."); route(true); },
+  userDel: id => { const u = db.users.find(x => x.id === id); if (!u || id === me().id) return;
+    if (u.role === "admin" && adminCount() <= 1) { confirmKey = null; toast("Son admin silinemez."); return route(true); }
+    rmUser(id); log("Kullanıcı", `${u.name} kullanıcısı silindi`); toast("Kullanıcı silindi."); go("#admin-users"); },
+  aMore: () => { ui.an = (ui.an || 25) + 25; drawList(); },
+};
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const pwErr = (pw, pw2) => (pw || "").length < 8 ? "Şifre en az 8 karakter olmalı." : !/\p{L}/u.test(pw) || !/\d/.test(pw) ? "Şifre en az bir harf ve bir rakam içermeli." : pw !== pw2 ? "Şifreler eşleşmiyor." : "";
+const FORM = {
+  login: (f, d) => { const u = db.users.find(x => x.email === d.email.trim().toLowerCase());
+    if (!d.email.trim() || !d.pw) return err(f, "E-posta ve şifre gerekli.");
+    if (!u || u.pw !== d.pw) return err(f, "E-posta veya şifre hatalı.");
+    if (banned(u)) return err(f, `Hesabınız yasaklandı. Gerekçe: ${u.ban.reason}. ${u.ban.until ? "Bitiş: " + fmt(u.ban.until) : "Süresiz."}`);
+    doLogin(u.id); toast(`Hoş geldiniz, ${u.name}.`); go(db.settings.maintenance && !staff() ? "#home" : "#account"); },
+  register: (f, d) => { const name = d.name.trim(), email = d.email.trim().toLowerCase();
+    if (!db.settings.registration) return err(f, "Kayıtlar kapalı.");
+    if (name.length < 2) return err(f, "Kullanıcı adı en az 2 karakter olmalı.");
+    if (db.users.some(u => trl(u.name) === trl(name))) return err(f, "Bu kullanıcı adı alınmış.");
+    if (!EMAIL.test(email)) return err(f, "Geçerli bir e-posta adresi girin.");
+    if (db.users.some(u => u.email === email)) return err(f, "Bu e-posta ile kayıtlı bir hesap var.");
+    const pe = pwErr(d.pw, d.pw2); if (pe) return err(f, pe);
+    const u = { id:uid("u"), name, email, role:"user", color:COLORS[Math.floor(Math.random()*COLORS.length)], bio:"", public:true, pw:d.pw, created:now(), ban:null, prefs:{ dir:"", theme:"system", nNew:true, nReply:true, nMod:true } };
+    db.users.push(u); doLogin(u.id); notify(u.id, "Hoş geldiniz! Profilinizi tamamlayın.", "#account-profile");
+    toast("Hesap oluşturuldu. Demo: doğrulama e-postası gönderilmiş sayılır."); go("#account"); },
+  forgot: (f, d) => { if (!EMAIL.test(d.email.trim())) return err(f, "Geçerli bir e-posta adresi girin.");
+    ok(f, "Demo: e-posta gönderilmiş sayılır. Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gelir."); f.elements.email.value = ""; },
+  comment: (f, d) => { const u = me(), text = (d.text || "").trim();
+    if (!u || !db.settings.comments) return err(f, "Şu an yorum yazılamıyor.");
+    if (text.length < 2) return err(f, "Yorum en az 2 karakter olmalı.");
+    const c = { id:uid("c"), slug:f.dataset.slug, ch:Number(f.dataset.ch), uid:u.id, text, spoiler:!!d.spoiler, parent:f.dataset.parent || null, at:now(), hidden:false };
+    db.comments.push(c);
+    if (c.parent) { const p = cmt(c.parent); if (p && p.uid !== u.id) notify(p.uid, `${u.name} yorumunuza yanıt verdi`, c.ch ? `#read-${c.slug}-${c.ch}-1` : `#series-${c.slug}`, "nReply"); }
+    ui.reply = null; toast(c.parent ? "Yanıt gönderildi." : "Yorum gönderildi."); refresh(); },
+  cedit: (f, d) => { const c = cmt(f.dataset.id), text = (d.text || "").trim();
+    if (!c || !me() || c.uid !== me().id) return; if (text.length < 2) return err(f, "Yorum en az 2 karakter olmalı.");
+    c.text = text; c.spoiler = !!d.spoiler; c.edited = true; ui.edit = null; toast("Yorum güncellendi."); refresh(); },
+  report: (f, d) => { const u = me(), id = f.dataset.id; if (!u) return;
+    if (db.reports.some(r => r.cid === id && r.uid === u.id && r.status === "open")) return err(f, "Bu yorumu zaten şikâyet ettiniz.");
+    db.reports.push({ id:uid("r"), cid:id, uid:u.id, reason:REASONS.includes(d.reason) ? d.reason : "Diğer", status:"open", at:now() }); ui.report = null; toast("Şikâyetiniz alındı. Teşekkürler."); refresh(); },
+  profile: (f, d) => { const u = me(), name = d.name.trim();
+    if (name.length < 2) return err(f, "Görünen ad en az 2 karakter olmalı.");
+    if (db.users.some(x => x !== u && trl(x.name) === trl(name))) return err(f, "Bu ad başka bir kullanıcıda.");
+    Object.assign(u, { name, bio:d.bio.trim().slice(0, 300), color:COLORS.includes(d.color) ? d.color : u.color, public:!!d.public }); toast("Profil kaydedildi."); route(true); },
+  prefs: (f, d) => { const u = me(); u.prefs.dir = DIR[d.dir] ? d.dir : ""; u.prefs.theme = ["light","dark"].includes(d.theme) ? d.theme : "system"; toast("Ayarlar kaydedildi."); route(true); },
+  nprefs: (f, d) => { const u = me(); ["nNew","nReply","nMod"].forEach(k => { u.prefs[k] = !!d[k]; }); toast("Bildirim tercihleri kaydedildi."); route(true); },
+  password: (f, d) => { const u = me();
+    if (!d.cur) return err(f, "Mevcut şifrenizi girin."); if (d.cur !== u.pw) return err(f, "Mevcut şifre yanlış.");
+    const pe = pwErr(d.pw, d.pw2); if (pe) return err(f, pe); if (d.pw === d.cur) return err(f, "Yeni şifre eskisiyle aynı olamaz.");
+    u.pw = d.pw; db.sessions = db.sessions.filter(s => s.uid !== u.id || s.current); toast("Şifre değiştirildi; diğer oturumlar kapatıldı."); route(true); },
+  email: (f, d) => { const u = me(), e = d.email.trim().toLowerCase();
+    if (!EMAIL.test(e)) return err(f, "Geçerli bir e-posta adresi girin."); if (e === u.email) return err(f, "Bu zaten mevcut adresiniz.");
+    if (db.users.some(x => x.email === e)) return err(f, "Bu e-posta başka bir hesapta kayıtlı.");
+    u.email = e; toast("Demo: doğrulama e-postası yeni adrese gönderilmiş sayılır."); route(true); },
+  series: (f, d, fd) => { if (!staff()) return; const title = d.title.trim(), isNew = !f.dataset.slug, slug = isNew ? d.slug.trim() || slugify(title) : f.dataset.slug, genres = fd.getAll("genres");
+    if (title.length < 2) return err(f, "Başlık en az 2 karakter olmalı.");
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return err(f, "Slug yalnızca küçük harf, rakam ve tek tire içerebilir.");
+    if (isNew && sget(slug)) return err(f, "Bu slug başka bir seride kullanılıyor.");
+    if (!d.author.trim()) return err(f, "Yazar adı gerekli.");
+    if (!genres.length) return err(f, "En az bir tür seçin.");
+    const s = isNew ? { slug, chapters:[], views:0, created:now() } : sget(slug);
+    Object.assign(s, { title, alt:d.alt.trim(), author:d.author.trim(), artist:d.artist.trim(), description:d.description.trim(), genres, status:STATUS[d.status] ? d.status : "ongoing", direction:DIR[d.direction] ? d.direction : "rtl", hue:hexHue(d.color), published:!!d.published });
+    if (isNew) db.series.push(s);
+    log("Seri", `“${title}” ${isNew ? "oluşturuldu" : "güncellendi"}${s.published ? "" : " (taslak)"}`);
+    toast(isNew ? "Seri oluşturuldu. Şimdi bölüm ekleyin." : "Seri kaydedildi."); go(isNew ? `#admin-chapters-${slug}` : "#admin-series"); },
+  chapter: (f, d) => { const s = sget(f.dataset.slug), n = Number(d.number), p = Number(d.pages), at = d.at ? new Date(d.at).getTime() : now(), title = d.title.trim();
+    if (!s || !staff()) return;
+    if (!Number.isInteger(n) || n < 1) return err(f, "Bölüm numarası 1 veya daha büyük bir tam sayı olmalı.");
+    if (s.chapters.some(c => c.number === n)) return err(f, `Bölüm ${n} zaten var.`);
+    if (!title) return err(f, "Bölüm başlığı gerekli.");
+    if (!Number.isInteger(p) || p < 1 || p > 20) return err(f, "Sayfa sayısı 1 ile 20 arasında olmalı.");
+    if (Number.isNaN(at)) return err(f, "Yayın zamanı geçersiz.");
+    s.chapters.push({ number:n, title, order:range(p), publishAt:at, views:0, notified:false });
+    log("Bölüm", `“${s.title}” Bölüm ${n} eklendi${at > now() ? ` (zamanlanmış: ${fmt(at)})` : ""}`);
+    toast(at > now() ? "Bölüm zamanlandı." : "Bölüm yayımlandı; takipçilere bildirim gitti."); route(true); },
+  genre: (f, d) => { const g = d.name.trim(); if (g.length < 2) return err(f, "Tür adı en az 2 karakter olmalı.");
+    if (db.genres.some(x => trl(x) === trl(g))) return err(f, "Bu tür zaten var.");
+    db.genres.push(g); db.genres.sort((a,b) => a.localeCompare(b,"tr")); log("Tür", `“${g}” eklendi`); route(true); },
+  genreRename: (f, d) => { const old = f.dataset.name, g = d.name.trim(); if (g.length < 2) return err(f, "En az 2 karakter.");
+    if (db.genres.some(x => trl(x) === trl(g) && x !== old)) return err(f, "Bu tür zaten var.");
+    db.genres = db.genres.map(x => x === old ? g : x).sort((a,b) => a.localeCompare(b,"tr")); db.series.forEach(s => { s.genres = s.genres.map(x => x === old ? g : x); });
+    if (g !== old) log("Tür", `“${old}” → “${g}” olarak yeniden adlandırıldı`); ui.gEdit = null; route(true); },
+  role: (f, d) => { const u = db.users.find(x => x.id === f.dataset.id); if (!admin() || !u) return;
+    if (u.id === me().id) return err(f, "Kendi rolünüzü değiştiremezsiniz.");
+    if (!["user","moderator","admin"].includes(d.role)) return err(f, "Geçersiz rol.");
+    if (u.role === "admin" && d.role !== "admin" && adminCount() <= 1) return err(f, "Son admin'in rolü düşürülemez.");
+    if (u.role === d.role) return err(f, "Rol zaten bu.");
+    log("Kullanıcı", `${u.name}: rol ${ROLE[u.role]} → ${ROLE[d.role]}`); u.role = d.role; toast("Rol güncellendi."); route(true); },
+  ban: (f, d) => { const u = db.users.find(x => x.id === f.dataset.id), days = Number(d.days), reason = d.reason.trim(); if (!admin() || !u) return;
+    if (u.id === me().id) return err(f, "Kendinizi yasaklayamazsınız.");
+    if (u.role === "admin" && adminCount() <= 1) return err(f, "Son admin yasaklanamaz.");
+    if (reason.length < 3) return err(f, "Yasaklama gerekçesi yazın (en az 3 karakter).");
+    u.ban = { reason, until:days ? now() + days*DAY : null, at:now() }; db.sessions = db.sessions.filter(s => s.uid !== u.id);
+    log("Kullanıcı", `${u.name} yasaklandı: ${reason} (${days ? days + " gün" : "süresiz"})`); toast("Kullanıcı yasaklandı; oturumları kapatıldı."); route(true); },
+  site: (f, d) => { if (!admin()) return; const s = db.settings, name = d.name.trim(), mu = Number(d.maxUpload);
+    if (name.length < 2) return err(f, "Site adı en az 2 karakter olmalı."); if (!Number.isInteger(mu) || mu < 1 || mu > 100) return err(f, "Yükleme boyutu 1–100 MB arasında olmalı.");
+    const next = { name, announcement:d.announcement.trim(), registration:!!d.registration, comments:!!d.comments, maintenance:!!d.maintenance, maxUpload:mu };
+    const L = { name:"site adı", announcement:"duyuru", registration:"kayıtlar", comments:"yorumlar", maintenance:"bakım modu", maxUpload:"yükleme sınırı (MB)" };
+    const ch = Object.keys(next).filter(k => next[k] !== s[k]);
+    if (!ch.length) return err(f, "Değişiklik yok.");
+    ch.forEach(k => log("Ayar", `${L[k]}: ${typeof next[k] === "boolean" ? (next[k] ? "açık" : "kapalı") : next[k] === "" ? "(boş)" : next[k]}`));
+    db.settings = next; toast("Ayarlar kaydedildi."); route(true); },
+};
+
+document.addEventListener("click", e => {
+  document.querySelectorAll("details.um[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
+  const b = e.target.closest("[data-act]"); if (!b || !ACT[b.dataset.act]) return;
+  e.preventDefault(); const d = b.closest("details"); if (d) d.open = false;
+  ACT[b.dataset.act](b.dataset.id ?? "", b);
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-form]"); if (!f || !FORM[f.dataset.form]) return;
+  e.preventDefault(); const fd = new FormData(f); FORM[f.dataset.form](f, Object.fromEntries(fd), fd);
+});
+document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.filter; if (k) { ui[k] = e.target.value; if (drawList) drawList(); } });
+document.addEventListener("change", e => {
+  if (e.target.id !== "roleSel") return;
+  const v = e.target.value; logout();
+  if (v !== "guest") { const u = db.users.find(x => x.id === RUSER[v] && x.role === v && !banned(x)) || db.users.find(x => x.role === v && !banned(x));
+    if (u) { doLogin(u.id); toast(`${u.name} olarak giriş yapıldı (${ROLE[v]}).`); } else toast("Bu rolde etkin demo kullanıcısı yok."); }
+  else toast("Misafir olarak geziyorsunuz.");
+  route(true);
+});
+window.addEventListener("hashchange", () => route());
 route();
 }
 </script>

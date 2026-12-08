@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { getSeries, routes } from "@/lib/catalog";
+import { routes } from "@/lib/catalog";
+import type { LibrarySeries } from "./LibraryItem";
 import LibraryItem from "./LibraryItem";
 import {
   clearProgress,
@@ -16,7 +17,7 @@ import {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500";
 
-export default function LibraryList() {
+export default function LibraryList({ index }: { index: LibrarySeries[] }) {
   // Sunucuda ve hidrasyonda null döner; yalnızca monte edildikten sonra veri okunur.
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -24,11 +25,11 @@ export default function LibraryList() {
     if (raw === null) return null;
     return Object.values(parseProgress(raw))
       .flatMap((p) => {
-        const series = p && typeof p.slug === "string" ? getSeries(p.slug) : undefined;
+        const series = p && typeof p.slug === "string" ? index.find((s) => s.slug === p.slug) : undefined;
         return series ? [{ series, progress: p }] : [];
       })
       .sort((a, b) => (b.progress.updatedAt ?? 0) - (a.progress.updatedAt ?? 0));
-  }, [raw]);
+  }, [raw, index]);
 
   return (
     <section aria-labelledby="library-title">

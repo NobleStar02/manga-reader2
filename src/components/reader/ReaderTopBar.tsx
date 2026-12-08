@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { routes, type ReadingDirection, type Series } from "@/lib/catalog";
+import { formatChapterNumber, routes, type ReadingDirection } from "@/lib/catalog";
+import { chapterLabel, type ReaderChapterRef, type ReaderSeries } from "./types";
 
 const MODES: { value: ReadingDirection; label: string; aria: string }[] = [
   { value: "rtl", label: "Sağdan sola", aria: "Sayfalı mod, sağdan sola (manga)" },
@@ -12,13 +13,15 @@ const MODES: { value: ReadingDirection; label: string; aria: string }[] = [
 
 export function ReaderTopBar({
   series,
+  chapters,
   chapterNumber,
   page,
   total,
   mode,
   onModeChange,
 }: {
-  series: Series;
+  series: ReaderSeries;
+  chapters: ReaderChapterRef[];
   chapterNumber: number;
   page: number;
   total: number;
@@ -44,9 +47,10 @@ export function ReaderTopBar({
             onChange={(e) => router.push(routes.read(series.slug, Number(e.target.value), 1))}
             className="rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-neutral-100 focus-visible:outline-2 focus-visible:outline-sky-400"
           >
-            {series.chapters.map((c) => (
+            {chapters.map((c) => (
               <option key={c.number} value={c.number}>
-                Bölüm {c.number}: {c.title}
+                {chapterLabel(c, formatChapterNumber)}
+                {c.scheduled ? " (zamanlanmış)" : ""}
               </option>
             ))}
           </select>

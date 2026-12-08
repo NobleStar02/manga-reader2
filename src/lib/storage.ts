@@ -4,7 +4,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // Yüklenen dosyalar data/uploads altında tutulur ve /media/<yol> ile sunulur.
-export const UPLOAD_ROOT = path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? "data/uploads");
+export const UPLOAD_ROOT = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.UPLOAD_DIR ?? "data/uploads");
 
 export const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -64,7 +64,7 @@ export async function saveImage(buf: Uint8Array, folder: string, maxBytes: numbe
   const name = `${randomUUID()}.${IMAGE_TYPES[type]}`;
   const dir = path.join(UPLOAD_ROOT, safeFolder);
   await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, name), buf);
+  await writeFile(path.join(/* turbopackIgnore: true */ dir, name), buf);
   return { url: `/media/${safeFolder}/${name}`, type, ...(imageSize(buf, type) ?? { width: null, height: null }) };
 }
 

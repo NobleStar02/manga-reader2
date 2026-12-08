@@ -3,9 +3,19 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
+import { createAccessControl } from "better-auth/plugins/access";
+import { adminAc, defaultStatements, userAc } from "better-auth/plugins/admin/access";
 import { db, schema } from "@/db";
 import { sendMail } from "@/lib/mail";
 import { getSettings } from "@/lib/settings";
+
+// Roller: moderatörün Better Auth kullanıcı yönetimi yetkisi yoktur; uygulama izinleri src/lib/session.ts içinde.
+const ac = createAccessControl(defaultStatements);
+const roles = {
+  admin: ac.newRole(adminAc.statements),
+  moderator: ac.newRole(userAc.statements),
+  user: ac.newRole(userAc.statements),
+};
 
 const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
@@ -76,6 +86,8 @@ export const auth = betterAuth({
   },
   plugins: [
     admin({
+      ac,
+      roles,
       defaultRole: "user",
       adminRoles: ["admin"],
       bannedUserMessage: "Hesabınız askıya alınmış. Ayrıntı için yöneticiyle iletişime geçin.",

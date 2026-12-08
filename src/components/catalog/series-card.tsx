@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { routes, type Series } from "@/lib/catalog";
+import { routes, type SeriesSummary } from "@/lib/catalog";
 import { StatusBadge } from "./status-badge";
 
-export function SeriesCard({ series }: { series: Series }) {
+export function SeriesCard({ series }: { series: SeriesSummary }) {
   return (
     <li>
       <Link
@@ -22,9 +22,18 @@ export function SeriesCard({ series }: { series: Series }) {
           {series.title}
         </h2>
       </Link>
-      <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">{series.genres.join(", ")}</p>
-      <div className="mt-1">
+      <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">{series.genres.map((g) => g.name).join(", ")}</p>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
         <StatusBadge status={series.status} />
+        <span className="text-xs text-neutral-600 dark:text-neutral-400">
+          {series.chapterCount} bölüm
+          {series.ratingAvg != null && (
+            <>
+              {" · "}
+              <span aria-label={`Puan ${series.ratingAvg} / 5`}>★ {series.ratingAvg.toLocaleString("tr")}</span>
+            </>
+          )}
+        </span>
       </div>
     </li>
   );

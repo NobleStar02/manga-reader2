@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 
@@ -20,7 +21,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   maxUploadMb: 20,
 };
 
-export async function getSettings(): Promise<SiteSettings> {
+/** İstek başına bir kez okunur (React cache). */
+export const getSettings = cache(async function getSettings(): Promise<SiteSettings> {
   const rows = await db.select().from(schema.siteSetting);
   const out: Record<string, unknown> = { ...DEFAULT_SETTINGS };
   for (const r of rows) {
@@ -31,7 +33,7 @@ export async function getSettings(): Promise<SiteSettings> {
     }
   }
   return out as unknown as SiteSettings;
-}
+});
 
 export async function setSetting<K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) {
   const v = JSON.stringify(value);

@@ -1,98 +1,106 @@
-// Ortak veri sözleşmesi. Tüm ekranlar yalnızca bu modülü kullanır.
-// İçerik: scripts/gen-sample.mjs ile üretilen özgün, telifsiz örnek sayfalar.
+// Ortak (istemci + sunucu) tipler, yardımcılar ve yollar.
+// Veri artık veritabanından gelir: sunucu tarafı okumalar `src/lib/queries.ts` içindedir.
 
 export type ReadingDirection = "rtl" | "ltr" | "vertical";
+export type SeriesStatus = "ongoing" | "completed" | "hiatus" | "cancelled";
 
-export interface Chapter {
-  number: number;
-  title: string;
-  pages: string[]; // public/ altındaki yollar, ör. "/manga/yildiz-yolu/1/1.svg"
+export const DIRECTIONS: readonly ReadingDirection[] = ["rtl", "ltr", "vertical"];
+export const SERIES_STATUSES: readonly SeriesStatus[] = ["ongoing", "completed", "hiatus", "cancelled"];
+
+export const STATUS_LABELS: Record<SeriesStatus, string> = {
+  ongoing: "Devam ediyor",
+  completed: "Tamamlandı",
+  hiatus: "Ara verildi",
+  cancelled: "İptal edildi",
+};
+
+export function asDirection(v: unknown): ReadingDirection | null {
+  return DIRECTIONS.includes(v as ReadingDirection) ? (v as ReadingDirection) : null;
 }
 
-export interface Series {
+export function asStatus(v: unknown): SeriesStatus {
+  return SERIES_STATUSES.includes(v as SeriesStatus) ? (v as SeriesStatus) : "ongoing";
+}
+
+export interface GenreRef {
+  slug: string;
+  name: string;
+}
+
+/** Liste/kart görünümü için seri özeti (yalnızca yayınlanmış seriler ve görünür bölümler). */
+export interface SeriesSummary {
+  id: number;
   slug: string;
   title: string;
+  altTitles: string[];
   author: string;
+  artist: string;
   description: string;
-  genres: string[];
-  status: "ongoing" | "completed";
-  direction: ReadingDirection; // varsayılan okuma yönü
+  status: SeriesStatus;
+  direction: ReadingDirection;
   cover: string;
-  chapters: Chapter[];
+  genres: GenreRef[];
+  views: number;
+  ratingAvg: number | null;
+  ratingCount: number;
+  chapterCount: number;
+  /** Son görünür bölümün yayın zamanı (ms); bölüm yoksa serinin oluşturulma zamanı. */
+  updatedAt: number;
 }
 
-const PAGES = 8;
+export type SortKey = "guncel" | "populer" | "puan" | "az";
+export const SORT_LABELS: Record<SortKey, string> = {
+  guncel: "Güncel",
+  populer: "Popüler",
+  puan: "Puan",
+  az: "A–Z",
+};
 
-function chapters(slug: string, titles: string[]): Chapter[] {
-  return titles.map((title, i) => ({
-    number: i + 1,
-    title,
-    pages: Array.from({ length: PAGES }, (_, p) => `/manga/${slug}/${i + 1}/${p + 1}.svg`),
-  }));
+export interface SeriesFilter {
+  query?: string;
+  genre?: string; // tür slug'ı
+  status?: SeriesStatus;
+  sort?: SortKey;
 }
 
-const SERIES: Series[] = [
-  {
-    slug: "yildiz-yolu",
-    title: "Yıldız Yolu",
-    author: "Örnek Yazar",
-    description: "Uzak bir gezegende kaybolan haritayı arayan iki kaşifin hikâyesi.",
-    genres: ["Macera", "Bilim Kurgu"],
-    status: "ongoing",
-    direction: "rtl",
-    cover: "/manga/yildiz-yolu/cover.svg",
-    chapters: chapters("yildiz-yolu", ["Kalkış", "Toz Fırtınası", "Eski Kule"]),
-  },
-  {
-    slug: "demir-bahce",
-    title: "Demir Bahçe",
-    author: "Örnek Yazar",
-    description: "Makinelerin çiçek yetiştirdiği bir şehirde küçük bir tamircinin günlüğü.",
-    genres: ["Dram", "Gündelik Yaşam"],
-    status: "completed",
-    direction: "rtl",
-    cover: "/manga/demir-bahce/cover.svg",
-    chapters: chapters("demir-bahce", ["Pas", "İlk Filiz"]),
-  },
-  {
-    slug: "sessiz-liman",
-    title: "Sessiz Liman",
-    author: "Örnek Yazar",
-    description: "Sisli bir liman kasabasında kaybolan gemilerin sırrı. Dikey (webtoon) formatında.",
-    genres: ["Gizem"],
-    status: "ongoing",
-    direction: "vertical",
-    cover: "/manga/sessiz-liman/cover.svg",
-    chapters: chapters("sessiz-liman", ["Sis", "Fener"]),
-  },
-];
-
-export function getAllSeries(): Series[] {
-  return SERIES;
+function norm(s: string) {
+  return s.toLocaleLowerCase("tr");
 }
 
-export function getSeries(slug: string): Series | undefined {
-  return SERIES.find((s) => s.slug === slug);
-}
-
-export function getChapter(slug: string, number: number): Chapter | undefined {
-  return getSeries(slug)?.chapters.find((c) => c.number === number);
-}
-
-export function getAllGenres(): string[] {
-  return [...new Set(SERIES.flatMap((s) => s.genres))].sort((a, b) => a.localeCompare(b, "tr"));
-}
-
-export function searchSeries(query: string, genre?: string): Series[] {
-  const q = query.trim().toLocaleLowerCase("tr");
-  return SERIES.filter(
+/** Arama + tür + durum filtresi + sıralama. Hem sunucuda hem istemcide çalışır (Türkçe harf duyarlı). */
+export function filterSeries(list: SeriesSummary[], f: SeriesFilter): SeriesSummary[] {
+  const q = norm((f.query ?? "").trim());
+  const out = list.filter(
     (s) =>
-      (!q || s.title.toLocaleLowerCase("tr").includes(q) || s.description.toLocaleLowerCase("tr").includes(q)) &&
-      (!genre || s.genres.includes(genre)),
+      (!q ||
+        norm(s.title).includes(q) ||
+        s.altTitles.some((a) => norm(a).includes(q)) ||
+        norm(s.author).includes(q) ||
+        norm(s.description).includes(q)) &&
+      (!f.genre || s.genres.some((g) => g.slug === f.genre)) &&
+      (!f.status || s.status === f.status),
   );
+  const byTitle = (a: SeriesSummary, b: SeriesSummary) => a.title.localeCompare(b.title, "tr");
+  switch (f.sort ?? "guncel") {
+    case "populer":
+      return out.sort((a, b) => b.views - a.views || byTitle(a, b));
+    case "puan":
+      return out.sort(
+        (a, b) => (b.ratingAvg ?? 0) - (a.ratingAvg ?? 0) || b.ratingCount - a.ratingCount || byTitle(a, b),
+      );
+    case "az":
+      return out.sort(byTitle);
+    default:
+      return out.sort((a, b) => b.updatedAt - a.updatedAt || byTitle(a, b));
+  }
 }
 
-// --- Okuma ilerlemesi (yalnızca istemci) ---
+/** 2.5 → "2,5" (Türkçe ondalık). */
+export function formatChapterNumber(n: number): string {
+  return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
+}
+
+// --- Okuma ilerlemesi (misafir: localStorage) ---
 export interface Progress {
   slug: string;
   chapter: number;
@@ -109,4 +117,6 @@ export const routes = {
   series: (slug: string) => `/series/${slug}`,
   read: (slug: string, chapter: number, page = 1) => `/read/${slug}/${chapter}?page=${page}`,
   library: () => "/library",
+  login: (next: string) => `/giris?next=${encodeURIComponent(next)}`,
+  profile: (userId: string) => `/u/${userId}`,
 };

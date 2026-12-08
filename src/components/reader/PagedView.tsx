@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ReaderPage } from "./types";
 
 const SWIPE_MIN = 50; // px
 
@@ -12,7 +13,7 @@ export function PagedView({
   onNext,
   onPrev,
 }: {
-  pages: string[];
+  pages: ReaderPage[];
   page: number; // 1 tabanlı
   chapterNumber: number;
   direction: "rtl" | "ltr";
@@ -24,13 +25,14 @@ export function PagedView({
 
   // Sonraki 2 sayfayı önceden yükle.
   useEffect(() => {
-    for (const src of pages.slice(page, page + 2)) {
+    for (const p of pages.slice(page, page + 2)) {
       const img = new Image();
       img.decoding = "async";
-      img.src = src;
+      img.src = p.url;
     }
   }, [pages, page]);
 
+  const current = pages[page - 1] ?? pages[0];
   const rtl = direction === "rtl";
   // Manga (rtl): sol taraf = sonraki sayfa.
   const onLeft = rtl ? onNext : onPrev;
@@ -70,13 +72,13 @@ export function PagedView({
           start.current = null;
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- statik SVG sayfalar, optimizasyon gereksiz */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- sayfa görselleri olduğu gibi sunulur */}
         <img
-          key={pages[page - 1]}
-          src={pages[page - 1]}
+          key={current.url}
+          src={current.url}
           alt={`Bölüm ${chapterNumber}, sayfa ${page}`}
-          width={800}
-          height={1000}
+          width={current.width ?? 800}
+          height={current.height ?? 1000}
           decoding="async"
           fetchPriority="high"
           draggable={false}

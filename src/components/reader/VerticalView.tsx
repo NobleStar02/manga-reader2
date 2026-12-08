@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ReaderPage } from "./types";
 
 export function VerticalView({
   pages,
@@ -8,7 +9,7 @@ export function VerticalView({
   chapterNumber,
   onVisiblePage,
 }: {
-  pages: string[];
+  pages: ReaderPage[];
   initialPage: number;
   chapterNumber: number;
   onVisiblePage: (page: number) => void;
@@ -38,21 +39,21 @@ export function VerticalView({
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col">
-      {pages.map((src, i) => (
+      {pages.map((p, i) => (
         <figure
-          key={src}
+          key={`${i}-${p.url}`}
           data-page={i + 1}
           ref={(el) => {
             refs.current[i] = el;
           }}
           className="scroll-mt-16"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- statik SVG sayfalar, optimizasyon gereksiz */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- sayfa görselleri olduğu gibi sunulur */}
           <img
-            src={src}
+            src={p.url}
             alt={`Bölüm ${chapterNumber}, sayfa ${i + 1}`}
-            width={800}
-            height={1000}
+            width={p.width ?? 800}
+            height={p.height ?? 1000}
             decoding="async"
             loading={Math.abs(i + 1 - initialPage) <= 1 ? "eager" : "lazy"}
             className="block h-auto w-full bg-neutral-900"

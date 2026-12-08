@@ -13,9 +13,9 @@ const db = drizzle(createClient({ url: process.env.DATABASE_URL ?? "file:./data/
 
 const PAGES = 8;
 const SAMPLE = [
-  { slug: "yildiz-yolu", title: "Yıldız Yolu", description: "Uzak bir gezegende kaybolan haritayı arayan iki kaşifin hikâyesi.", genres: ["Macera", "Bilim Kurgu"], status: "ongoing", direction: "rtl", chapters: ["Kalkış", "Toz Fırtınası", "Eski Kule"] },
-  { slug: "demir-bahce", title: "Demir Bahçe", description: "Makinelerin çiçek yetiştirdiği bir şehirde küçük bir tamircinin günlüğü.", genres: ["Dram", "Gündelik Yaşam"], status: "completed", direction: "rtl", chapters: ["Pas", "İlk Filiz"] },
-  { slug: "sessiz-liman", title: "Sessiz Liman", description: "Sisli bir liman kasabasında kaybolan gemilerin sırrı. Dikey (webtoon) formatında.", genres: ["Gizem"], status: "ongoing", direction: "vertical", chapters: ["Sis", "Fener"] },
+  { slug: "yildiz-yolu", title: "Yıldız Yolu", alt: "Star Road", description: "Uzak bir gezegende kaybolan haritayı arayan iki kaşifin hikâyesi.", genres: ["Macera", "Bilim Kurgu"], status: "ongoing", direction: "rtl", chapters: ["Kalkış", "Toz Fırtınası", "Eski Kule"] },
+  { slug: "demir-bahce", title: "Demir Bahçe", alt: "Iron Garden", description: "Makinelerin çiçek yetiştirdiği bir şehirde küçük bir tamircinin günlüğü.", genres: ["Dram", "Gündelik Yaşam"], status: "completed", direction: "rtl", chapters: ["Pas", "İlk Filiz"] },
+  { slug: "sessiz-liman", title: "Sessiz Liman", alt: "Silent Harbor", description: "Sisli bir liman kasabasında kaybolan gemilerin sırrı. Dikey (webtoon) formatında.", genres: ["Gizem"], status: "ongoing", direction: "vertical", chapters: ["Sis", "Fener"] },
 ];
 const EXTRA_GENRES = ["Aksiyon", "Komedi", "Romantik", "Fantastik", "Korku", "Spor"];
 
@@ -34,7 +34,7 @@ async function main() {
     if (exists.length) continue;
     const [row] = await db
       .insert(schema.series)
-      .values({ slug: s.slug, title: s.title, author: "Örnek Yazar", artist: "Örnek Çizer", description: s.description, status: s.status, direction: s.direction, coverUrl: `/manga/${s.slug}/cover.svg`, published: true })
+      .values({ slug: s.slug, title: s.title, author: "Örnek Yazar", artist: "Örnek Çizer", altTitles: s.alt, description: s.description, status: s.status, direction: s.direction, coverUrl: `/manga/${s.slug}/cover.svg`, published: true })
       .returning();
     for (const g of s.genres) await db.insert(schema.seriesGenre).values({ seriesId: row.id, genreId: genres.find((x) => x.name === g)!.id });
     for (const [i, title] of s.chapters.entries()) {
